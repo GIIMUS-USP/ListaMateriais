@@ -14,7 +14,21 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
 header h1{font-size:17px;margin:0;white-space:nowrap}
 header h1 small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-#q{flex:1;max-width:620px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+/* estudante: sem a coluna lateral; os resultados aparecem numa lista logo abaixo da busca */
+body.readonly main{grid-template-columns:1fr}
+body.readonly main>aside{display:none}
+.qwrap{flex:1;max-width:620px;position:relative;display:flex}
+#qsug{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(20,30,50,.18);max-height:min(60vh,460px);overflow:auto;z-index:30;padding:4px}
+#qsug .srow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer}
+#qsug .srow:hover,#qsug .srow.on{background:#eef3fb}
+#qsug .srow .nm{flex:1;min-width:0}
+#qsug .srow .nm div:first-child{font-size:15px;color:var(--ink)}
+#qsug .srow .nm div+div{font-size:12.5px;color:var(--muted)}
+#qsug .srow code{font-size:12px;flex:none}
+#qsug .shead{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
+#qsug .snone{padding:12px;color:var(--muted);font-size:14px}
+@media(max-width:900px){.qwrap{flex-basis:100%;max-width:none;order:3}#qsug .srow code{display:none}}
+#q{flex:1;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px}
 #q:focus{outline:2px solid var(--accent);border-color:transparent}
 main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:16px;height:calc(100vh - 64px)}
 aside,.mapwrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
@@ -61,7 +75,18 @@ summary .count{margin-left:auto;font-weight:400;color:var(--muted);font-size:12p
 .mapbar .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}
 .mapbar .legend span{display:flex;align-items:center;gap:5px}
 .mapbody{flex:1;display:grid;grid-template-columns:1fr 300px;min-height:0}
-.svgbox{padding:10px;display:flex;justify-content:center;align-items:center;min-height:0;background:#fafbfc}
+.svgbox{padding:10px;display:flex;justify-content:center;align-items:center;min-height:0;background:#fafbfc;position:relative;overflow:hidden}
+#map{touch-action:pan-y;width:100%;height:100%}
+#map.zoomed{touch-action:none;cursor:grab}
+#map.panning,#map.panning *{cursor:grabbing!important}
+.zoomctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:5}
+.zoomctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;color:var(--ink);cursor:pointer;box-shadow:0 2px 6px rgba(20,30,50,.12);display:flex;align-items:center;justify-content:center;padding:0}
+.zoomctl button:hover{border-color:var(--accent);color:var(--accent)}
+.zoomctl button:disabled{opacity:.4;cursor:default}
+.zoomctl #zoomFit{font-size:17px}
+.zoomctl .zpct{font-size:11px;color:var(--muted);background:#fffc;border-radius:6px;padding:1px 5px}
+.zoomhint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#1d2433e6;color:#fff;font-size:13px;padding:7px 12px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;z-index:5}
+.zoomhint.on{opacity:1}
 svg{max-width:100%;max-height:100%;height:100%;user-select:none}
 #info{border-left:1px solid var(--line);padding:14px;overflow:auto}
 #banner{display:none;background:#fff4e0;border-bottom:1px solid #ffd99a;padding:9px 14px;font-size:13px}
@@ -101,7 +126,7 @@ svg{max-width:100%;max-height:100%;height:100%;user-select:none}
 .block.hl > rect:first-child{stroke:var(--hl);stroke-width:3}
 .blabel{fill:#4a4232;text-anchor:middle;dominant-baseline:middle;pointer-events:none;font-weight:600}
 .block.hatch .blabel{fill:#6b7385;font-weight:400}
-#modal{position:fixed;inset:0;background:rgba(20,25,35,.35);display:flex;align-items:center;justify-content:center;z-index:100}
+#modal{position:fixed;inset:0;background:rgba(20,25,35,.35);display:flex;align-items:center;justify-content:center;z-index:400}
 #modal[hidden]{display:none}
 .mbox{background:#fff;border-radius:12px;padding:18px 20px;max-width:400px;width:calc(100% - 40px);box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .mbox p{margin:0;font-size:15px;line-height:1.45}
@@ -161,7 +186,7 @@ svg{max-width:100%;max-height:100%;height:100%;user-select:none}
 .sync.error{background:#fde2e2;color:#c02626}
 .sync.local{background:#efe7fb;color:#6a3fbf}
 body.noexport .needexport,body.noadmin .needadmin{display:none!important}
-body.readonly .tabs [data-tab=cadastro],body.readonly .tabs [data-tab=config],body.readonly [data-draw],body.readonly #eqKind,
+body.readonly .tabs [data-tab=cadastro],body.readonly .tabs [data-tab=config],body.readonly .tabs [data-tab=zonas],body.readonly .tabs [data-tab=alm],body.readonly [data-draw],body.readonly #eqKind,
 body.readonly #loanForm,body.readonly #loanTitle,body.readonly [data-edit],body.readonly [data-del],body.readonly [data-loan-act],
 body.readonly [data-addhere],body.readonly .rh,body.readonly [data-fact],body.readonly [data-cabadd],body.readonly [data-cabdel],
 body.readonly [data-renum],body.readonly [data-eq-act],body.readonly [data-block-act],body.readonly [data-door-act],
@@ -198,11 +223,87 @@ body.readonly .furn,body.readonly .block,body.readonly .equip,body.readonly .doo
 .linkbtn:disabled{color:#9aa1b0;cursor:default}
 .linkbtn.attn{font-weight:700;animation:attn 1s ease-in-out 3}
 @keyframes attn{50%{transform:scale(1.12)}}
+.abadge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#d93636;color:#fff;font-size:11px;font-weight:700;text-align:center;margin-left:3px}
+.abadge[hidden]{display:none}
+body.readonly .neededit{display:none!important}
+#alertsModal{position:fixed;inset:0;z-index:150;background:rgba(20,25,35,.35);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+#alertsModal[hidden]{display:none}
+#petModal{position:fixed;inset:0;z-index:150;background:rgba(20,25,35,.35);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+#petModal[hidden]{display:none}
+.petpanel{max-width:560px}
+.petbtn{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:#cfd8bb;border-radius:10px;padding:1px 8px 1px 2px;cursor:pointer;font:inherit;font-size:13px;color:#3d4a2a}
+.petbtn[hidden]{display:none}
+.petbtn canvas{width:34px;height:34px;image-rendering:pixelated;display:block}
+.petbtn:hover{border-color:#97a383}
+.petbtn.petpop{animation:petpop .5s ease}
+@keyframes petpop{30%{transform:scale(1.18)}60%{transform:scale(.95)}}
+.ptop{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.plcd{background:#cfd8bb;border:3px solid #97a383;border-radius:14px;padding:6px;line-height:0}
+.plcd canvas{width:192px;height:192px;image-rendering:pixelated;display:block}
+#petInfo{flex:1;min-width:200px}
+#petInfo .pname input{width:100%;font-size:16px;font-weight:600;border:1px dashed transparent;padding:4px 6px;border-radius:6px;background:transparent;color:var(--ink)}
+#petInfo .pname input:hover,#petInfo .pname input:focus{border-color:var(--line);background:#fff}
+#petInfo .pstage{font-size:14px;margin:4px 0 8px}
+#petInfo .pbar{height:8px;background:#e7ebf0;border-radius:6px;overflow:hidden;margin-bottom:4px}
+#petInfo .pbar div{height:100%;background:linear-gradient(90deg,#8f7fe6,#4aa3dc)}
+#petInfo .pmood{margin:10px 0 0;font-size:14px}
+#petInfo .pcounts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#petInfo .pcounts span{font-size:12px;background:#f2f4f7;border-radius:999px;padding:3px 9px}
+#petMissions{margin-top:14px}
+#petMissions h3{margin:0 0 6px;font-size:13px}
+#petMissions .row{cursor:pointer}
+.phelp{margin-top:12px;font-size:13px;color:var(--muted)}
+.phelp summary{cursor:pointer;color:var(--accent)}
+.phelp p{margin:6px 0}
+@media(max-width:600px){.plcd canvas{width:150px;height:150px}}
+.asec{margin:14px 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.asec.red{color:#c02626}.asec.amber{color:#9a6200}
+.arow{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.arow .name{flex:1;min-width:0}
+.arow .name div:last-child{font-size:12px;color:var(--muted)}
+.badge.warn{background:#fff3dc;color:#9a6200}
+.badge.bad{background:#fde2e2;color:#c02626}
+.badge.soft{background:#eef1f6;color:var(--muted)}
+.icard{border:1px solid #cfd8ea;background:#f7f9fe;border-radius:10px;padding:12px;margin-bottom:12px}
+.icard .ich{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.icard .icm{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.icard .icm code{white-space:nowrap}
+.icard .icq{margin-top:14px;font-weight:700;font-size:14px;color:var(--ink)}
+.icard .icq small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
+.icard .icb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.icard .rep{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:10px 6px;border-radius:10px;border:1.5px solid;font:inherit;font-size:13px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;transition:transform .08s,box-shadow .15s,border-color .15s;background:#fff}
+.icard .rep svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icard .rep:hover:not(:disabled){box-shadow:0 3px 10px rgba(20,30,50,.12);transform:translateY(-1px)}
+.icard .rep:active:not(:disabled){transform:translateY(0)}
+.icard .rep:disabled{opacity:.55;cursor:default}
+.icard .rep.r-ok{color:#2b8a3e;background:#ebfbee;border-color:#b2f2bb}
+.icard .rep.r-ok:hover:not(:disabled){border-color:#2b8a3e}
+.icard .rep.r-low{color:#b35c00;background:#fff4e6;border-color:#ffd8a8}
+.icard .rep.r-low:hover:not(:disabled){border-color:#e8590c}
+.icard .rep.r-miss{color:#c92a2a;background:#fff5f5;border-color:#ffc9c9}
+.icard .rep.r-miss:hover:not(:disabled){border-color:#c92a2a}
+.btn.okb:hover{background:#ddf3e6;border-color:#9fd6b6}
+.btn.wb:hover{background:#fff3dc;border-color:#f0cf8c}
+.btn.bb:hover{background:#fde2e2;border-color:#efb1b1}
+.comp.cwarn{stroke:#d93636;stroke-width:1.6}
+#previewBar{position:sticky;top:0;z-index:11;background:#fff3dc;border-bottom:1px solid #f0cf8c;color:#7a4d00;padding:8px 20px;font-size:13.5px;display:flex;align-items:center;gap:12px}
+#previewBar[hidden]{display:none}
+#previewBar .btn{margin-left:auto}
+body.previewing header{top:38px}
+#studentViewBtn.on{background:#fff3dc;border-color:#f0cf8c;color:#7a4d00}
+.umsg{padding:8px 12px;border-radius:8px;font-size:13px;margin:6px 0 10px;background:#ddf3e6;color:#1f7a4d}
+.umsg.err{background:#fde2e2;color:#c02626}
+.umsg.info{background:#e7f0ff;color:#1d4fb8}
+.utable tr.leaving td{opacity:.35;text-decoration:line-through;transition:opacity .2s}
+#usersList{overflow-x:auto}
 .rh{fill:#fff;stroke:var(--hl);stroke-width:2;cursor:nwse-resize!important}
 .furn.match .fbody{stroke:var(--match);stroke-width:2.5}
 .furn.hl .fbody{stroke:var(--hl);stroke-width:3.5;animation:pulse .9s ease-in-out infinite alternate}
 @keyframes pulse{from{stroke-opacity:1}to{stroke-opacity:.35}}
 .comp{fill:transparent;stroke:#8a92a3;stroke-width:.7}
+.fridge .fbody{fill:#e7f5ff;stroke:#1971c2}
+.fridge .comp{stroke:#74a9dc}
+.fridge .fcode{fill:#1864ab}
 .comp:hover{fill:rgba(47,111,222,.12)}
 .comp.chl{fill:var(--hl);fill-opacity:.85}
 .clabel{font-size:8px;fill:#4a5263;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
@@ -254,9 +355,30 @@ body.readonly .furn,body.readonly .block,body.readonly .equip,body.readonly .doo
   </div>
 </div>
 
+<div id="petModal" hidden>
+  <div class="upanel petpanel">
+    <div class="uhead"><h2>Seu bichinho</h2><button class="icon" id="petClose" title="Fechar">✕</button></div>
+    <div class="ptop"><div class="plcd"><canvas id="petBig" width="192" height="192"></canvas></div><div id="petInfo"></div></div>
+    <div id="petMissions"></div>
+    <details class="phelp"><summary>Como funciona</summary>
+      <p>Cada vez que você confere um material no “Este produto ainda está aqui?”, seu bichinho come: <b>Sim, está aqui</b> vale 1 ponto (🍎), <b>Está acabando</b> vale 3 (🌰) e <b>Não encontrei</b> vale 3 (🦟) quando um administrador confirma o aviso.</p>
+      <p>Cada material alimenta seu bichinho uma vez a cada 30 dias, e ele come até 10 vezes por dia. Na etapa 5 ele vira <b>morcego</b>, <b>golfinho</b> ou <b>coruja</b>, conforme o jeito que você mais colabora. Depois de 3 dias sem comer ele fica com fome, e depois de 7 dorme, mas não perde nada.</p>
+    </details>
+  </div>
+</div>
+
+<div id="alertsModal" hidden>
+  <div class="upanel">
+    <div class="uhead"><h2>Avisos: precisa de atenção</h2><button class="icon" id="alertsClose" title="Fechar">✕</button></div>
+    <p class="muted" style="margin:0 0 10px">Materiais marcados como "não encontrado" ou "acabando" pelos usuários, materiais vencidos ou perto de vencer, e empréstimos não devolvidos até a data prevista.</p>
+    <div id="alertsList"></div>
+  </div>
+</div>
+
 <div id="usersModal" hidden>
   <div class="upanel">
     <div class="uhead"><h2>Usuários</h2><button class="icon" id="usersClose" title="Fechar">✕</button></div>
+    <div id="usersMsg" class="umsg" hidden></div>
     <p class="muted" style="margin:0 0 10px">Quem for adicionado entra pela primeira vez com o próprio e-mail e a senha inicial, e depois define a sua senha.</p>
     <form id="userForm" class="uform">
       <input name="email" type="email" required data-label="E-mail" placeholder="email@usp.br">
@@ -269,14 +391,20 @@ body.readonly .furn,body.readonly .block,body.readonly .equip,body.readonly .doo
   </div>
 </div>
 
+<div id="previewBar" hidden><span>👁 <b>Visão de estudante:</b> você está vendo o site como um usuário de consulta. Editar, cadastrar e mover estão bloqueados nesta visão.</span>
+  <button class="btn small" id="previewExit">Voltar à minha visão</button></div>
 <header>
   <h1>Mapa de Materiais<small>Laboratório · 1º andar</small></h1>
-  <input id="q" type="search" placeholder="Buscar material, categoria ou código (ex.: multímetro, 3A1G2)…" autocomplete="off">
+  <div class="qwrap"><input id="q" type="search" placeholder="Buscar material, categoria ou código (ex.: multímetro, 101-A1G2)…" autocomplete="off" role="combobox" aria-controls="qsug" aria-expanded="false">
+    <div id="qsug" role="listbox" hidden></div></div>
   <div id="userBox">
+    <button class="petbtn" id="petBtn" hidden title="Seu bichinho"><canvas id="petCanvas" width="64" height="64"></canvas><span>⭐ <b id="petPts">0</b></span></button>
     <span id="syncStatus" class="sync"></span>
     <span id="userEmail" class="muted"></span>
     <button class="btn small needexport" id="exportTop">Exportar JSON</button>
     <button class="btn small needadmin" id="usersBtn">Usuários</button>
+    <button class="btn small neededit" id="alertsBtn" title="Materiais que precisam de atenção">Avisos <span class="abadge" id="alertsCount" hidden>0</span></button>
+    <button class="btn small" id="studentViewBtn" title="Ver o site exatamente como um estudante (somente consulta) vê">👁 Ver como estudante</button>
     <button class="btn small" id="logoutBtn">Sair</button>
   </div>
 </header>
@@ -297,7 +425,7 @@ body.readonly .furn,body.readonly .block,body.readonly .equip,body.readonly .doo
 
     <div class="pane" id="zonas">
       <p class="muted" style="margin-top:0" id="roomCodes"></p>
-      <p class="muted" style="margin-top:0">Formato do código: <code>3A1G2</code> = sala de código 3 · Armário 1 · Gaveta 2. Use <code>A</code> para armário, <code>B</code> para bancada, <code>G</code> para gaveta e <code>P</code> para prateleira. Armários dentro de bancadas: <code>3B1A2G1</code> = sala 3 · Bancada 1 · Armário 2 · Gaveta 1.</p>
+      <p class="muted" style="margin-top:0">Formato do código: <code>101-A1G2</code> = Sala 101 · Armário 1 · Gaveta 2. Use <code>A</code> para armário, <code>B</code> para bancada, <code>GL</code> para geladeira, <code>G</code> para gaveta e <code>P</code> para prateleira. Armários dentro de bancadas: <code>101-B1A2G1</code> = Sala 101 · Bancada 1 · Armário 2 · Gaveta 1. Geladeira: <code>105-GL1P2</code> = Sala 105 · Geladeira 1 · Prateleira 2.</p>
       <div id="tree"></div>
     </div>
 
@@ -318,6 +446,8 @@ body.readonly .furn,body.readonly .block,body.readonly .equip,body.readonly .doo
         </div>
         <label>Quantidade</label>
         <input name="qty" placeholder="Ex.: 3 caixas">
+        <label>Validade (opcional)</label>
+        <input name="validade" type="date">
         <label>Observações</label>
         <textarea name="notes" placeholder="Validade, responsável, patrimônio…"></textarea>
         <div class="preview">Código: <b id="codePreview">—</b><div id="locPreview" class="muted"></div></div>
@@ -373,7 +503,7 @@ body.readonly .furn,body.readonly .block,body.readonly .equip,body.readonly .doo
       <form id="furnForm">
         <div class="grid2">
           <div><label>Sala</label><select name="zone"></select></div>
-          <div><label>Tipo</label><select name="type"><option value="A">Armário (A)</option><option value="B">Bancada (B)</option></select></div>
+          <div><label>Tipo</label><select name="type"><option value="A">Armário (A)</option><option value="B">Bancada (B)</option><option value="GL">Geladeira (GL)</option></select></div>
         </div>
         <label>Descrição</label>
         <input name="desc" placeholder="Ex.: Armário de vidrarias">
@@ -390,7 +520,7 @@ body.readonly .furn,body.readonly .block,body.readonly .equip,body.readonly .doo
       <div id="furnList"></div>
 
       <h3>Nomes das salas</h3>
-      <p class="muted" style="margin-top:0">O número entre parênteses é o que vai no código (ex.: <code>3A1G2</code>). Mudar o nome não muda nenhum código.</p>
+      <p class="muted" style="margin-top:0">O código à esquerda é o que vai na etiqueta (ex.: <code>101-A1G2</code>, <code>CAP-A1P1</code>). Mudar o nome não muda nenhum código.</p>
       <div id="roomNames"></div>
 
       <h3>Categorias (cores)</h3>
@@ -418,42 +548,52 @@ body.readonly .furn,body.readonly .block,body.readonly .equip,body.readonly .doo
       <strong>Planta</strong>
       <button class="btn small" data-draw="B">＋ Bancada</button>
       <button class="btn small" data-draw="A">＋ Armário</button>
+      <button class="btn small" data-draw="GL">＋ Geladeira</button>
       <button class="btn small" data-draw="M">＋ Móvel fixo</button>
       <button class="btn small" data-draw="D">＋ Porta</button>
       <span style="display:inline-flex;gap:4px;align-items:center">
         <select id="eqKind" class="btn small" style="width:auto;padding:4px 6px">
-          <option value="estufa">Estufa</option><option value="geladeira">Geladeira</option>
-          <option value="ultrassom">Ultrassom</option><option value="outro">Outro equipamento</option>
+          <option value="estufa">Estufa</option>
+          <option value="ultrassom">Ultrassom</option><option value="braco">Braço robótico</option>
+          <option value="hipertermia">Hipertermia (bobina)</option><option value="outro">Outro equipamento</option>
         </select>
         <button class="btn small" data-draw="E">＋ Equipamento</button>
       </span>
       <div class="legend" id="legend"></div>
     </div>
     <div class="mapbody">
-      <div class="svgbox"><svg id="map" viewBox="0 0 545 675" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="svgbox"><svg id="map" viewBox="0 0 545 675" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="zoomctl">
+          <button id="zoomIn" title="Aproximar (roda do mouse, pinça com dois dedos ou duplo clique)" aria-label="Aproximar">＋</button>
+          <button id="zoomOut" title="Afastar" aria-label="Afastar">−</button>
+          <button id="zoomFit" title="Ver a planta inteira" aria-label="Ver a planta inteira">⤢</button>
+          <span class="zpct" id="zoomPct">100%</span>
+        </div>
+        <div class="zoomhint" id="zoomHint"></div></div>
       <div id="info"></div>
     </div>
   </section>
 </main>
 
-<div id="modal" hidden><div class="mbox"><p id="mmsg"></p><div class="actions" style="justify-content:flex-end">
+<div id="modal" hidden><div class="mbox"><p id="mmsg"></p>
+  <textarea id="mtext" hidden style="margin-top:10px"></textarea><input id="mdate" type="date" hidden style="margin-top:10px"><div class="actions" style="justify-content:flex-end">
   <button class="btn" id="mcancel">Cancelar</button><button class="btn primary" id="mok">OK</button></div></div></div>
 <script>
 /* ===================== SERVIDOR =====================
    Cole aqui a URL do App da Web do Google Apps Script (termina em /exec).
    Deixe vazio para usar o modo local (dados só neste navegador, sem login). */
-const API_URL = 'https://script.google.com/macros/s/AKfycbx3RVtIvlcGUVEFQCToGKicL4-6AaQvTkrutOWKeL7qct2I-Q92IgJOJ5ANHKUR582v/exec';
+const API_URL = '';
 const MODO_LOCAL = !API_URL;
 
 /* ===================== CONFIGURAÇÃO DA PLANTA =====================
    Coordenadas em unidades do SVG (viewBox 0 0 435 675).
    Para ajustar a planta, edite ZONES e FIXED. */
 const ZONES = [
-  { id: 7, nome: 'Sala 105', x: 5,   y: 5,   w: 425, h: 140 },
-  { id: 6, nome: 'Sala 103', x: 5,   y: 145, w: 425, h: 140 },
-  { id: 4, nome: 'Capela', x: 5,   y: 285, w: 197, h: 140 },   // a sala 4 inclui o espaço da capela. Para esconder uma parede: open: ['r'] (t=cima, r=direita, b=baixo, l=esquerda)
-  { id: 5, nome: 'Sala In vivo', x: 202, y: 285, w: 228, h: 140 },
-  { id: 3, nome: 'Sala 101', x: 5,   y: 425, w: 425, h: 245 },
+  { id: '105', nome: 'Sala 105', x: 5,   y: 5,   w: 425, h: 140 },
+  { id: '103', nome: 'Sala 103', x: 5,   y: 145, w: 425, h: 140 },
+  { id: 'CAP', nome: 'Capela', x: 5,   y: 285, w: 197, h: 140 },   // a sala 4 inclui o espaço da capela. Para esconder uma parede: open: ['r'] (t=cima, r=direita, b=baixo, l=esquerda)
+  { id: 'INV', nome: 'Sala In vivo', x: 202, y: 285, w: 228, h: 140 },
+  { id: '101', nome: 'Sala 101', x: 5,   y: 425, w: 425, h: 245 },
 ];
 const OUTER = { x: 5, y: 5, w: 425, h: 665 };
 const VIEW = { x: 2, y: 2, w: 541, h: 671 };   // área total do desenho (inclui o lado de fora do laboratório)
@@ -463,12 +603,16 @@ const EQKINDS = {
   estufa:    { name: 'Estufa',      color: '#d9480f', fill: '#fff4e6', w: 34, h: 28, fixed: true },
   geladeira: { name: 'Geladeira',   color: '#1971c2', fill: '#e7f5ff', w: 26, h: 34, fixed: true },
   ultrassom: { name: 'Ultrassom',   color: '#087f5b', fill: '#e6fcf5', w: 30, h: 30, fixed: false },
+  braco:     { name: 'Braço robótico', color: '#6741d9', fill: '#f3f0ff', w: 30, h: 30, fixed: false },
+  hipertermia: { name: 'Hipertermia', color: '#0c8599', fill: '#e3fafc', w: 40, h: 26, fixed: false },
   outro:     { name: 'Equipamento', color: '#495057', fill: '#f1f3f5', w: 30, h: 30, fixed: false },
 };
 const EQICON = {   // desenhos em uma grade de 24×24
   estufa: '<rect x="3" y="4" width="18" height="15" rx="2"/><rect x="5.5" y="6.5" width="9.5" height="10" rx="1"/><circle cx="18" cy="9" r="1.2"/><circle cx="18" cy="13.5" r="1.2"/><path d="M8 12.5c1-1 2 1 3 0s2 1 3 0"/><line x1="5" y1="19" x2="5" y2="21.5"/><line x1="19" y1="19" x2="19" y2="21.5"/>',
   geladeira: '<rect x="6" y="2" width="12" height="20" rx="2"/><line x1="6" y1="9" x2="18" y2="9"/><line x1="9" y1="4.5" x2="9" y2="7"/><line x1="9" y1="11.5" x2="9" y2="16"/><path d="M14.5 13.5l1.5 1.5m0-1.5l-1.5 1.5"/>',
   ultrassom: '<rect x="3.5" y="2" width="13" height="9" rx="1.5"/><line x1="10" y1="11" x2="10" y2="18"/><line x1="5.5" y1="18" x2="14.5" y2="18"/><circle cx="6.5" cy="20.5" r="1.3"/><circle cx="13.5" cy="20.5" r="1.3"/><path d="M16.5 7c3.5.5 4 3 3.5 6"/><rect x="18.3" y="13" width="3.2" height="4.2" rx="1"/>',
+  braco: '<rect x="3" y="19.5" width="10" height="2.5" rx="1"/><path d="M6 19.5v-2h4v2"/><circle cx="8" cy="15.6" r="1.7"/><path d="M8.6 14l3.1-6"/><circle cx="12.4" cy="6.5" r="1.7"/><path d="M14 7.2l4.6 2.7"/><path d="M18.6 9.9l2.6-1.4M18.6 9.9l1.2 2.7"/>',
+  hipertermia: '<line x1="1.5" y1="12" x2="22.5" y2="12"/><ellipse cx="7" cy="12" rx="1.5" ry="6.5"/><ellipse cx="10.2" cy="12" rx="1.5" ry="6.5"/><ellipse cx="14.8" cy="12" rx="1.5" ry="6.5"/><ellipse cx="18" cy="12" rx="1.5" ry="6.5"/><path d="M3 5.5c.8-.8 1.6.8 2.4 0" /><path d="M3 3c.8-.8 1.6.8 2.4 0"/>',
   outro: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="4"/>',
 };
 const getEquip = () => DB.equipment || (DB.equipment = []);
@@ -476,10 +620,13 @@ const eqById = id => getEquip().find(q => q.id === id);
 const eqKind = q => EQKINDS[q.kind] || EQKINDS.outro;
 /* Nome de cada sala: o número do código (3, 4, 5…) continua o mesmo; muda só o nome mostrado.
    Os nomes podem ser trocados em Configurar → Nomes das salas. */
+const zoneSort = (a, b) => String(a.id).localeCompare(String(b.id), 'pt-BR', { numeric: true });
+// códigos antigos (3, 4, 5, 6, 7) → códigos das salas
+const ZONE_MIGRACAO = { 3: '101', 4: 'CAP', 5: 'INV', 6: '103', 7: '105' };
 function salaNome(id) {
   const n = DB && DB.roomNames && DB.roomNames[id];
   if (n && String(n).trim()) return String(n).trim();
-  const z = ZONES.find(z => z.id === +id);
+  const z = ZONES.find(z => z.id === String(id));
   return (z && z.nome) || `Sala ${id}`;
 }
 const salaCurta = id => salaNome(id).replace(/^sala\s+/i, '');
@@ -602,7 +749,7 @@ let placing = null;    // código do móvel sendo posicionado
 let editingId = null;
 const $ = s => document.querySelector(s);
 const svg = $('#map');
-const TYPE = { A: 'Armário', B: 'Bancada' };
+const TYPE = { A: 'Armário', B: 'Bancada', GL: 'Geladeira' };
 const CTYPE = { G: 'Gaveta', P: 'Prateleira' };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -624,20 +771,41 @@ function uiConfirm(msg, okLabel = 'Excluir', danger = true) {
   });
 }
 const uiAlert = msg => uiConfirm(msg, null);
+/* pergunta com campo de texto ou data; devolve o texto (pode ser vazio) ou null se cancelar */
+function uiPrompt(msg, { okLabel = 'Enviar', placeholder = '', type = 'text', value = '' } = {}) {
+  return new Promise(resolve => {
+    const m = document.getElementById('modal'), ok = document.getElementById('mok'), cancel = document.getElementById('mcancel');
+    const field = document.getElementById(type === 'date' ? 'mdate' : 'mtext'), other = document.getElementById(type === 'date' ? 'mtext' : 'mdate');
+    document.getElementById('mmsg').textContent = msg;
+    field.hidden = false; other.hidden = true; field.value = value; field.placeholder = placeholder;
+    ok.textContent = okLabel; ok.classList.remove('danger'); cancel.style.display = '';
+    m.hidden = false; setTimeout(() => field.focus(), 30);
+    const done = v => { m.hidden = true; field.hidden = true; document.removeEventListener('keydown', key, true); ok.onclick = cancel.onclick = m.onclick = null; resolve(v); };
+    const key = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); done(null); }
+      else if (e.key === 'Enter' && (type === 'date' || e.ctrlKey || e.metaKey)) { e.preventDefault(); done(field.value.trim()); }
+    };
+    document.addEventListener('keydown', key, true);
+    ok.onclick = () => done(field.value.trim());
+    cancel.onclick = () => done(null);
+    m.onclick = e => { if (e.target === m) done(null); };
+  });
+}
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/* Códigos:
-   3A1G2    = Sala 3 · Armário 1 · Gaveta 2
-   3B1A2P1  = Sala 3 · Bancada 1 · Armário 2 · Prateleira 1   (armários dentro de bancadas) */
+/* Códigos (sala - móvel - armário da bancada - gaveta/prateleira):
+   101-A1G2    = Sala 101 · Armário 1 · Gaveta 2
+   CAP-B1A2P1  = Capela · Bancada 1 · Armário 2 · Prateleira 1   (armários dentro de bancadas)
+   105-GL1P2   = Sala 105 · Geladeira 1 · Prateleira 2 */
 function parseLoc(code) {
-  const m = String(code || '').trim().toUpperCase().match(/^(\d+)(?:([AB])(\d+)(?:A(\d+))?(?:([GP])(\d+))?)?$/);
+  const m = String(code || '').trim().toUpperCase().match(/^([0-9A-Z]{1,6})(?:-(A|B|GL)(\d+)(?:A(\d+))?(?:([GP])(\d+))?)?$/);
   if (!m) return null;
-  if (m[2] === 'A' && m[4]) return null;
-  const furn = m[2] ? `${m[1]}${m[2]}${m[3]}` : null;
+  if (m[2] && m[2] !== 'B' && m[4]) return null;   // só bancada tem armários dentro
+  const furn = m[2] ? `${m[1]}-${m[2]}${m[3]}` : null;
   const cab = m[4] ? `${furn}A${m[4]}` : null;
-  const unit = cab || (m[2] === 'A' ? furn : null);       // onde ficam as gavetas/prateleiras
+  const unit = cab || (m[2] && m[2] !== 'B' ? furn : null);       // onde ficam as gavetas/prateleiras
   return {
-    zone: +m[1], furn, type: m[2] || null, num: m[3] ? +m[3] : null,
+    zone: m[1], furn, type: m[2] || null, num: m[3] ? +m[3] : null,
     cab, cabNum: m[4] ? +m[4] : null, unit,
     comp: m[5] ? `${unit || furn}${m[5]}${m[6]}` : null,
     ctype: m[5] || null, cnum: m[6] ? +m[6] : null,
@@ -695,10 +863,40 @@ const catsAt = comp => [...new Set(DB.items.filter(i => parseLoc(i.loc)?.comp ==
 const SESSION_KEY = 'labmap-session';
 let USER = null, session = null, serverVersion = 0;
 let pushTimer = null, pushing = false, pendingPush = false, pollTimer = null;
-const canEdit = () => MODO_LOCAL || !!(USER && USER.editar);
-const canExport = () => MODO_LOCAL || !!(USER && USER.exportar);
-const isAdmin = () => !MODO_LOCAL && !!(USER && USER.admin);
+let viewAsStudent = false;   // "Ver como estudante": mostra o site com as permissões de um usuário de consulta
+// quem pode usar o botão "Ver como estudante" (pré-visualização da desenvolvedora)
+const VISAO_ESTUDANTE = ['raquel.pantojo.souza@alumni.usp.br'];
+const canPreviewStudent = () => MODO_LOCAL || !!(USER && VISAO_ESTUDANTE.includes(String(USER.email || '').toLowerCase()));
+const realCanEdit = () => MODO_LOCAL || !!(USER && (USER.editar || USER.admin));
+const canEdit = () => !viewAsStudent && realCanEdit();
+const canExport = () => !viewAsStudent && (MODO_LOCAL || !!(USER && USER.exportar));
+const isAdmin = () => !viewAsStudent && !MODO_LOCAL && !!(USER && USER.admin);
+function setStudentView(on) {
+  if (on && !canPreviewStudent()) return;
+  viewAsStudent = !!on;
+  if (typeof hideSuggest === 'function') hideSuggest();
+  document.body.classList.toggle('previewing', viewAsStudent);
+  $('#previewBar').hidden = !viewAsStudent;
+  const b = $('#studentViewBtn');
+  b.classList.toggle('on', viewAsStudent);
+  b.textContent = viewAsStudent ? '👁 Sair da visão de estudante' : '👁 Ver como estudante';
+  if (viewAsStudent) {
+    const tab = document.querySelector('.tabs button.on');
+    if (tab && ['cadastro', 'config'].includes(tab.dataset.tab)) showTab('busca');
+    $('#usersModal').hidden = true; $('#alertsModal').hidden = true;
+    if (typeof stopDraw === 'function' && drawMode) stopDraw();
+  }
+  applyPermissions();
+  renderAll();
+  if (!MODO_LOCAL) setSync(canEdit() ? (pendingPush ? 'pending' : 'ok') : 'readonly');
+  toast(viewAsStudent ? 'Visão de estudante ativada. Nada do que você fizer aqui altera as permissões reais.' : 'De volta à sua visão.');
+}
 function applyPermissions() {
+  if (!canEdit()) {   // aluno (consulta) só usa a busca
+    const tab = document.querySelector('.tabs button.on');
+    if (tab && tab.dataset.tab !== 'busca') showTab('busca');
+  }
+  $('#studentViewBtn').style.display = canPreviewStudent() ? '' : 'none';
   document.body.classList.toggle('readonly', !canEdit());
   document.body.classList.toggle('noexport', !canExport());
   document.body.classList.toggle('noadmin', !isAdmin());
@@ -806,6 +1004,7 @@ async function loadServer() {
     try { localStorage.setItem(SESSION_KEY, JSON.stringify({ token: session.token, user: r.user })); } catch (e) {}
   }
   if (!(r.version === serverVersion && DB && serverVersion > 0)) applyServerData(r);
+  if (r.pet) petAplicar(r.pet);
   setSync(canEdit() ? 'ok' : 'readonly');
   clearInterval(pollTimer);
   pollTimer = setInterval(pollServer, 30000);
@@ -931,7 +1130,9 @@ async function enter(r) {
   finally { hidePasswords(); $('#auth').hidden = true; }
 }
 function logout(msg) {
+  if (viewAsStudent) { viewAsStudent = false; document.body.classList.remove('previewing'); $('#previewBar').hidden = true; $('#studentViewBtn').classList.remove('on'); $('#studentViewBtn').textContent = '👁 Ver como estudante'; }
   session = null; USER = null; serverVersion = 0; usersList = []; clearInterval(pollTimer);
+  if (typeof petEsconder === 'function') petEsconder();
   try { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(CACHE_KEY); } catch (e) {}
   showAuth('loginForm', msg || '', !!msg && /saiu/.test(msg));
 }
@@ -997,6 +1198,8 @@ onSubmit(FG, async () => {
 });
 $('#goForgot').onclick = e => { e.preventDefault(); FG.email.value = LG.email.value; showAuth('forgotForm'); };
 document.querySelectorAll('[data-auth-back]').forEach(a => { a.onclick = e => { e.preventDefault(); showAuth('loginForm'); }; });
+$('#studentViewBtn').onclick = () => setStudentView(!viewAsStudent);
+$('#previewExit').onclick = () => setStudentView(false);
 $('#logoutBtn').onclick = async () => {
   if (pendingPush || pushing) { if (!(await uiConfirm('Ainda há alterações sendo salvas. Sair mesmo assim?', 'Sair'))) return; }
   logout('Você saiu da sua conta.');
@@ -1041,15 +1244,19 @@ $('#usersModal').addEventListener('click', e => { if (e.target.id === 'usersModa
 const UF = $('#userForm');
 onSubmit(UF, async () => {
   const user = { email: UF.email.value.trim().toLowerCase(), editar: UF.editar.checked, exportar: UF.exportar.checked, admin: UF.admin.checked };
+  const btn = UF.querySelector('button.primary');
+  UF.dataset.busy = '1'; btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:12px;height:12px"></span>Adicionando…';
+  usersNote(`Adicionando ${user.email}…`, 'info');
   try {
     const r = await api('saveUser', { user });
-    if (!r.ok) { uiAlert(r.error || 'Não foi possível adicionar.'); return; }
+    if (!r.ok) { usersNote(r.error || 'Não foi possível adicionar.', 'err'); return; }
     UF.reset(); UF.editar.checked = true;
-    toast(`${esc(user.email)} adicionado. No primeiro acesso, a pessoa usa a senha inicial e depois define a própria senha.`);
+    usersNote(`${user.email} adicionado(a). No primeiro acesso, a pessoa usa a senha inicial e depois define a própria senha.`);
     const ex = usersList.find(u => u.email === user.email);
     if (ex) Object.assign(ex, user); else usersList.push(Object.assign({ aguardandoPrimeiroAcesso: true, ultimoAcesso: '' }, user));
     drawUsers();
-  } catch (err) { if (!err.auth) uiAlert('Sem conexão com o servidor.'); }
+  } catch (err) { if (!err.auth) usersNote('Sem conexão com o servidor. A pessoa não foi adicionada; tente de novo.', 'err'); }
+  finally { UF.dataset.busy = ''; btn.disabled = false; btn.textContent = 'Adicionar'; }
 });
 $('#usersList').addEventListener('change', async e => {
   const cb = e.target.closest('[data-uperm]'); if (!cb) return;
@@ -1059,32 +1266,70 @@ $('#usersList').addEventListener('change', async e => {
   if (u) { Object.assign(u, user); if (u.admin) { u.editar = true; u.exportar = true; } drawUsers(); }   // mostra na hora
   try {
     const r = await api('saveUser', { user });
-    if (!r.ok) { uiAlert(r.error || 'Não foi possível alterar.'); if (u) Object.assign(u, antes); drawUsers(); }
-  } catch (err) { if (!err.auth) { uiAlert('Sem conexão com o servidor. A alteração não foi salva.'); if (u) Object.assign(u, antes); drawUsers(); } }
+    if (!r.ok) { usersNote(r.error || 'Não foi possível alterar.', 'err'); if (u) Object.assign(u, antes); drawUsers(); }
+    else usersNote(`Permissões de ${user.email} atualizadas.`);
+  } catch (err) { if (!err.auth) { usersNote('Sem conexão com o servidor. A alteração não foi salva.', 'err'); if (u) Object.assign(u, antes); drawUsers(); } }
 });
 $('#usersList').addEventListener('click', async e => {
   const b = e.target.closest('[data-uact]'); if (!b) return;
-  const email = b.closest('tr').dataset.user;
+  const tr = b.closest('tr'), email = tr.dataset.user;
+  const idx = usersList.findIndex(u => u.email === email), antes = idx >= 0 ? Object.assign({}, usersList[idx]) : null;
   if (b.dataset.uact === 'del') {
     if (!(await uiConfirm(`Remover o acesso de ${email}?`, 'Remover'))) return;
-    b.disabled = true; b.textContent = 'Removendo…';
-    const r = await api('removeUser', { email });
-    if (!r.ok) uiAlert(r.error || 'Erro'); else usersList = usersList.filter(u => u.email !== email);
+    // some da lista na hora; se o servidor recusar, volta
+    tr.classList.add('leaving');
+    usersList = usersList.filter(u => u.email !== email);
+    setTimeout(() => { if (!usersList.some(u => u.email === email)) drawUsers(); }, 180);
+    usersNote(`Removendo ${email}…`, 'info');
+    try {
+      const r = await api('removeUser', { email });
+      if (r.ok) usersNote(`${email} foi removido(a). O acesso foi encerrado na hora.`);
+      else { restoreUser(antes, idx); usersNote(r.error || 'Não foi possível remover.', 'err'); }
+    } catch (err) { if (!err.auth) { restoreUser(antes, idx); usersNote('Sem conexão com o servidor. Ninguém foi removido; tente de novo.', 'err'); } }
   } else {
     if (!(await uiConfirm(`Resetar a senha de ${email}? A pessoa vai entrar de novo com a senha inicial e definir uma nova.`, 'Resetar', false))) return;
-    b.disabled = true; b.textContent = 'Resetando…';
-    const r = await api('resetUser', { email });
-    if (!r.ok) uiAlert(r.error || 'Erro');
-    else { toast(`Senha de ${esc(email)} resetada.`); const u = usersList.find(x => x.email === email); if (u) u.aguardandoPrimeiroAcesso = true; }
+    if (idx >= 0) { usersList[idx].aguardandoPrimeiroAcesso = true; drawUsers(); }
+    usersNote(`Resetando a senha de ${email}…`, 'info');
+    try {
+      const r = await api('resetUser', { email });
+      if (r.ok) usersNote(`Senha de ${email} resetada. No próximo acesso a pessoa usa a senha inicial.`);
+      else { if (idx >= 0) { usersList[idx] = antes; drawUsers(); } usersNote(r.error || 'Não foi possível resetar.', 'err'); }
+    } catch (err) { if (!err.auth) { if (idx >= 0) { usersList[idx] = antes; drawUsers(); } usersNote('Sem conexão com o servidor. A senha não foi resetada; tente de novo.', 'err'); } }
   }
-  drawUsers();
 });
+function restoreUser(u, idx) {
+  if (!u || usersList.some(x => x.email === u.email)) return;
+  usersList.splice(Math.max(0, idx), 0, u); drawUsers();
+}
+function usersNote(msg, kind) {
+  const m = $('#usersMsg');
+  m.hidden = false; m.className = 'umsg' + (kind ? ' ' + kind : ''); m.textContent = msg;
+  clearTimeout(usersNote.t);
+  if (kind !== 'info') usersNote.t = setTimeout(() => { m.hidden = true; }, kind === 'err' ? 8000 : 5000);
+}
 async function fetchShared() {
   try {
     const r = await fetch('data.json', { cache: 'no-store' });
     if (r.ok) return await r.json();
   } catch (e) {}
   return null;
+}
+/* A geladeira deixou de ser só um ícone: vira um móvel (GL) com prateleiras/gavetas,
+   onde dá para guardar materiais. Converte uma vez as geladeiras já desenhadas. */
+function migrarGeladeiras(d) {
+  if (d.gelFurn) return false;
+  const eqs = (d.equipment || []).filter(q => q.kind === 'geladeira');
+  eqs.forEach(q => {
+    const cx = q.x + q.w / 2, cy = q.y + q.h / 2;
+    let z = ZONES.find(z => cx >= z.x && cx <= z.x + z.w && cy >= z.y && cy <= z.y + z.h);
+    if (!z) z = [...ZONES].sort((a, b) => Math.hypot(a.x + a.w / 2 - cx, a.y + a.h / 2 - cy) - Math.hypot(b.x + b.w / 2 - cx, b.y + b.h / 2 - cy))[0];
+    const num = Math.max(0, ...(d.furniture || []).filter(f => f.zone === z.id && f.type === 'GL').map(f => f.num)) + 1;
+    (d.furniture || (d.furniture = [])).push({ code: `${z.id}-GL${num}`, zone: z.id, type: 'GL', num, desc: q.notes || '',
+      x: q.x, y: q.y, w: Math.max(q.w, 26), h: Math.max(q.h, 34), comps: ['P1', 'P2', 'P3'] });
+  });
+  d.equipment = (d.equipment || []).filter(q => q.kind !== 'geladeira');
+  d.gelFurn = true;
+  return eqs.length > 0;
 }
 function normalize(d) {
   // bancadas antigas (gavetas direto na bancada) viram bancada com Armário 1
@@ -1097,7 +1342,7 @@ function normalize(d) {
       });
     }
     if (f.type === 'B') delete f.comps;
-    if (f.type === 'A' && !f.comps) f.comps = [];
+    if (f.type !== 'B' && !f.comps) f.comps = [];
   });
   return d;
 }
@@ -1128,8 +1373,29 @@ async function boot() {
   catch (err) { if (!err.auth) { setSync('error', 'Sem conexão'); toast('Sem conexão com o servidor. Mostrando a última versão salva neste computador.'); } }
   finally { if ($('#auth').hidden) hideLoader(); }
 }
+function migrarCodigos(d) {      // 3A1G2 → 101-A1G2 (uma vez)
+  if (d.codesV2) return false;
+  const conv = code => {
+    const m = String(code || '').toUpperCase().match(/^(\d+)((?:[AB]\d+)(?:A\d+)?(?:[GP]\d+)?)?$/);
+    if (!m || !ZONE_MIGRACAO[m[1]]) return code;
+    return ZONE_MIGRACAO[m[1]] + (m[2] ? '-' + m[2] : '');
+  };
+  (d.furniture || []).forEach(f => {
+    if (ZONE_MIGRACAO[f.zone] != null) { f.zone = ZONE_MIGRACAO[f.zone]; f.code = `${f.zone}-${f.type}${f.num}`; }
+  });
+  (d.items || []).forEach(i => { i.loc = conv(i.loc); });
+  if (d.roomNames) {
+    const rn = {};
+    Object.keys(d.roomNames).forEach(k => { rn[ZONE_MIGRACAO[k] || k] = d.roomNames[k]; });
+    d.roomNames = rn;
+  }
+  d.codesV2 = true;
+  return true;
+}
 function prepareDB() {
   delete DB.corridor;
+  let migrou = migrarCodigos(DB);
+  if (migrou && !MODO_LOCAL && USER && realCanEdit() && serverVersion > 0) setTimeout(() => { if (canEdit()) schedulePush(); }, 0);
   normalize(DB);
   if (!DB.capela80) {     // ajuste único: capela 20% mais estreita em dados já salvos
     const c = (DB.blocks || []).find(b => norm(b.name) === 'capela');
@@ -1145,11 +1411,17 @@ function prepareDB() {
       .forEach(([k, x, y]) => newEquip(k, x, y));
     DB.eqAdded = true;
   }
+  if (!DB.eqAdded2) {     // braço robótico e sistema de hipertermia esperando do lado de fora para serem arrastados
+    [['braco', 481, 262], ['hipertermia', 526, 262]].forEach(([k, x, y]) => newEquip(k, x, y));
+    DB.eqAdded2 = true;
+    if (!MODO_LOCAL && USER && realCanEdit() && serverVersion > 0) setTimeout(() => { if (canEdit()) schedulePush(); }, 0);
+  }
   if (!DB.almOutside) {   // leva o almoxarifado para fora do laboratório (uma vez)
     const a = getBlocks().find(b => b.alm);
     if (a) Object.assign(a, ALM_POS);
     DB.almOutside = true;
   }
+  if (migrarGeladeiras(DB) && !MODO_LOCAL && USER && realCanEdit() && serverVersion > 0) setTimeout(() => { if (canEdit()) schedulePush(); }, 0);
 }
 
 /* ===================== MAPA ===================== */
@@ -1176,7 +1448,7 @@ function renderMap() {
     s.push(`<g class="zone${on ? ' hl' : ''}" data-zone="${z.id}">
       <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}"/>
       <text class="zlabel" x="${z.x + z.w / 2}" y="${z.y + z.h / 2}" style="font-size:${Math.max(16, Math.min(46, (z.w * 0.8) / Math.max(1, salaCurta(z.id).length) * 1.7, z.h * 0.4))}px">${esc(salaCurta(z.id))}</text>
-      <text class="ztag" x="${z.x + 6}" y="${z.y + 14}">${esc(salaNome(z.id))} <tspan class="zcode">(${z.id})</tspan></text></g>`);
+      <text class="ztag" x="${z.x + 6}" y="${z.y + 14}">${esc(salaNome(z.id))} ${salaCurta(z.id).toUpperCase() !== z.id ? `<tspan class="zcode">(${z.id})</tspan>` : ''}</text></g>`);
   });
 
   const nq = norm($('#q').value.trim());
@@ -1185,7 +1457,7 @@ function renderMap() {
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2, vert = b.h > b.w * 2;
     const fs = Math.max(7, Math.min(13, (vert ? b.h : b.w) / Math.max(4, b.name.length) * 1.6, (vert ? b.w : b.h) * 0.6));
     const nOpen = b.alm ? getLoans().filter(loanOpen).length : 0, nLate = b.alm ? getLoans().filter(loanLate).length : 0;
-    const two = b.alm && b.h >= 26 && !vert && b.w < 120;
+    const two = b.alm && b.h >= 26 && !vert && b.w < 120 && canEdit();
     const lines = two ? [nOpen ? plural(nOpen, 'emprestado', 'emprestados') : 'nada emprestado', ...(nLate ? [plural(nLate, 'atrasado', 'atrasados')] : [])] : [];
     s.push(`<g class="block${b.hatch ? ' hatch' : ''}${b.alm ? ' alm' : ''}${on ? ' hl' : ''}${match ? ' match' : ''}" data-block="${b.id}">
       <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2"><title>${esc(b.name || 'Móvel fixo')}</title></rect>
@@ -1203,7 +1475,7 @@ function renderMap() {
   const matches = matchedFurniture();
   DB.furniture.forEach(f => {
     const on = sel && sel.furn === f.code;
-    const cls = ['furn', on ? 'hl' : '', matches.has(f.code) ? 'match' : ''].join(' ');
+    const cls = ['furn', f.type === 'GL' ? 'fridge' : '', on ? 'hl' : '', matches.has(f.code) ? 'match' : ''].join(' ');
     s.push(`<g class="${cls}" data-furn="${f.code}">`);
     s.push(`<rect class="fbody" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="2"/>`);
     const units = unitsOf(f), horiz = f.w >= f.h;
@@ -1224,7 +1496,8 @@ function renderMap() {
       comps.forEach((c, k) => {
         const ch = r.h / n, cy = r.y + k * ch, full = u.code + c;
         const con = sel && sel.comp === full;
-        s.push(`<rect class="comp${con ? ' chl' : ''}" data-comp="${full}" x="${r.x}" y="${cy}" width="${r.w}" height="${ch}"><title>${full} — ${locLabel(full)}</title></rect>`);
+        const warn = DB.items.some(i => needsAttention(i) && parseLoc(i.loc)?.comp === full);
+        s.push(`<rect class="comp${con ? ' chl' : ''}${warn ? ' cwarn' : ''}" data-comp="${full}" x="${r.x}" y="${cy}" width="${r.w}" height="${ch}"><title>${full} — ${locLabel(full)}</title></rect>`);
         const fs = Math.min(8, ch * 0.78);
         const cats = catsAt(full).slice(0, 3), rr = Math.min(2.3, ch / 3.2);
         const dotsW = cats.length && ch >= 5 && r.w >= 22 ? cats.length * 5.2 : 0;
@@ -1235,7 +1508,7 @@ function renderMap() {
     if (on) s.push(`<rect class="rh" data-resize="${f.code}" x="${f.x + f.w - 5}" y="${f.y + f.h - 5}" width="10" height="10" rx="2"><title>Arraste para redimensionar</title></rect>`);
     const labelsAbove = f.type === 'B' && f.w >= f.h && !(f.y > 22 && f.y + f.h + 9 < 670) && unitsOf(f).length;
     const ty = labelsAbove ? f.y - 12 : (f.y > 22 ? f.y - 4 : f.y + f.h + 11);
-    s.push(`<text class="fcode" x="${f.x + 1}" y="${ty}">${f.code}</text></g>`);
+    s.push(`<text class="fcode" x="${f.x + 1}" y="${ty}">${f.type === 'GL' ? '❄ ' : ''}${f.code}</text></g>`);
   });
   const nq2 = norm($('#q').value.trim());
   getEquip().forEach(q => {
@@ -1247,7 +1520,7 @@ function renderMap() {
       <text class="elabel" x="${cx}" y="${q.y + q.h + 8}">${esc(q.name)}</text>
       ${on && !(q.fixed && q.locked) ? `<rect class="rh" data-resize="EQ:${q.id}" x="${q.x + q.w - 5}" y="${q.y + q.h - 5}" width="10" height="10" rx="2"><title>Arraste para redimensionar</title></rect>` : ''}</g>`);
   });
-  if (getEquip().some(q => q.x > OUTER.x + OUTER.w && q.y > 90 && q.y < 260)) s.push(`<text class="almout" x="493" y="104">arraste para o lugar certo</text>`);
+  if (getEquip().some(q => q.x > OUTER.x + OUTER.w && q.y > 90 && q.y < 300)) s.push(`<text class="almout" x="493" y="104">arraste para o lugar certo</text>`);
   if (draft) s.push(`<rect class="draft" x="${draft.x}" y="${draft.y}" width="${draft.w}" height="${draft.h}"/>`);
   svg.innerHTML = s.join('');
 }
@@ -1266,7 +1539,7 @@ function startDraw(type) {
   document.querySelectorAll('[data-draw]').forEach(b => b.classList.toggle('on', b.dataset.draw === type));
   const b = $('#banner');
   b.innerHTML = (type === 'E' ? `Clique na planta onde fica ${(EQKINDS[$('#eqKind').value] || EQKINDS.outro).name.toLowerCase() === 'equipamento' ? 'o equipamento' : 'a/o ' + EQKINDS[$('#eqKind').value].name.toLowerCase()}.` : type === 'D' ? `Clique em uma parede para colocar a porta (ela se encaixa na parede mais próxima, abrindo para o lado em que você clicou).`
-    : `Clique e arraste na planta para desenhar ${type === 'B' ? 'a nova bancada' : type === 'M' ? 'o novo móvel fixo' : 'o novo armário'} (ou só clique para usar o tamanho padrão).`) + ` <button class="btn small" id="cancelDraw">Cancelar</button> <span class="muted">Esc também cancela.</span>`;
+    : `Clique e arraste na planta para desenhar ${type === 'B' ? 'a nova bancada' : type === 'M' ? 'o novo móvel fixo' : type === 'GL' ? 'a nova geladeira' : 'o novo armário'} (ou só clique para usar o tamanho padrão).`) + ` <button class="btn small" id="cancelDraw">Cancelar</button> <span class="muted">Esc também cancela.</span>`;
   b.classList.add('on');
   $('#cancelDraw').onclick = ev => { ev.stopPropagation(); stopDraw(); };
 }
@@ -1278,13 +1551,32 @@ function stopDraw() {
   renderMap();
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawMode) stopDraw(); });
+/* Tecla Delete (ou Backspace) exclui o que está selecionado na planta: bancada, armário, geladeira,
+   móvel fixo, porta ou equipamento. Pede confirmação, como o botão Excluir. */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const ae = document.activeElement;
+  if (ae && (ae.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) return;   // digitando: não mexe
+  if (!sel || !canEdit() || drawMode || placing || drag) return;
+  if ([...document.querySelectorAll('.modal, #modal, #usersModal, #alertsModal, #petModal')].some(m => !m.hidden && m.offsetParent !== null)) return;
+  e.preventDefault();
+  let btn = null;
+  if (sel.furn && !sel.cab && !sel.comp) btn = $(`#info [data-fact="del"][data-code="${sel.furn}"]`);
+  else if (sel.block) btn = $(`#info [data-block-act="del"][data-id="${sel.block}"]`);
+  else if (sel.door) btn = $(`#info [data-door-act="del"][data-id="${sel.door}"]`);
+  else if (sel.equip) btn = $(`#info [data-eq-act="del"][data-id="${sel.equip}"]`);
+  if (btn) { btn.click(); return; }
+  if (sel.furn) toast(`Para excluir, selecione o móvel inteiro: clique no código <code>${esc(sel.furn)}</code> ou no botão “←” do painel.`);
+  else if (sel.equip) toast('Este equipamento está travado (fixo). Destrave o cadeado para poder excluí-lo.');
+});
 function nextNum(zone, type) {
   return Math.max(0, ...DB.furniture.filter(f => f.zone === zone && f.type === type).map(f => f.num)) + 1;
 }
 function createFurniture(type, zone, rect) {
   const num = nextNum(zone, type);
-  const f = { code: `${zone}${type}${num}`, zone, type, num, desc: '', ...rect,
-    ...(type === 'B' ? { cabs: [{ num: 1, comps: ['G1', 'G2'] }] } : { comps: ['P1', 'P2'] }) };
+  const f = { code: `${zone}-${type}${num}`, zone, type, num, desc: '', ...rect,
+    ...(type === 'B' ? { cabs: [{ num: 1, comps: ['G1', 'G2'] }] } : type === 'GL' ? { comps: ['P1', 'P2', 'P3'] } : { comps: ['P1', 'P2'] }) };
   DB.furniture.push(f);
   return f;
 }
@@ -1397,7 +1689,7 @@ function endDrag(e) {
     drag = null;
     let rect = moved && draft && draft.w >= 8 && draft.h >= 8 ? draft : null;
     if (!rect) {   // só clicou: tamanho padrão centrado no clique
-      const w = type === 'B' ? 90 : type === 'M' ? 60 : 34, h = type === 'B' ? 26 : type === 'M' ? 34 : 44;
+      const w = type === 'B' ? 90 : type === 'M' ? 60 : type === 'GL' ? 28 : 34, h = type === 'B' ? 26 : type === 'M' ? 34 : type === 'GL' ? 38 : 44;
       rect = { x: Math.round(clamp(sx - w / 2, z.x, z.x + z.w - w)), y: Math.round(clamp(sy - h / 2, z.y, z.y + z.h - h)), w, h };
     }
     suppressClick = true;
@@ -1434,6 +1726,130 @@ function endDrag(e) {
 }
 svg.addEventListener('pointerup', endDrag);
 svg.addEventListener('pointercancel', endDrag);
+
+/* ===================== ZOOM E DESLOCAMENTO DA PLANTA =====================
+   Computador: roda do mouse (ou pinça no trackpad) aproxima no ponto do cursor; arrastar um espaço vazio
+   desloca a planta; duplo clique aproxima. Celular: pinça com dois dedos; com zoom, um dedo arrasta a planta;
+   toque duplo aproxima. Botões ＋ − ⤢ no canto. */
+const VB0 = { x: 0, y: 0, w: 545, h: 675 }, ZMAX = 6;
+let vb = { ...VB0 };
+const zoomLevel = () => VB0.w / vb.w;
+function applyVB() {
+  vb.w = clamp(vb.w, VB0.w / ZMAX, VB0.w); vb.h = vb.w * VB0.h / VB0.w;
+  vb.x = clamp(vb.x, VB0.x, VB0.x + VB0.w - vb.w); vb.y = clamp(vb.y, VB0.y, VB0.y + VB0.h - vb.h);
+  svg.setAttribute('viewBox', `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
+  const z = zoomLevel();
+  svg.classList.toggle('zoomed', z > 1.01);
+  $('#zoomPct').textContent = Math.round(z * 100) + '%';
+  $('#zoomIn').disabled = z >= ZMAX - 0.01; $('#zoomOut').disabled = $('#zoomFit').disabled = z <= 1.01;
+}
+function zoomAt(factor, px, py) {          // px, py em coordenadas da planta
+  const nw = clamp(vb.w / factor, VB0.w / ZMAX, VB0.w), k = nw / vb.w;
+  vb.x = px - (px - vb.x) * k; vb.y = py - (py - vb.y) * k; vb.w = nw;
+  applyVB();
+}
+const zoomCenter = f => zoomAt(f, vb.x + vb.w / 2, vb.y + vb.h / 2);
+function zoomHint(msg) {
+  const h = $('#zoomHint'); h.textContent = msg; h.classList.add('on');
+  clearTimeout(zoomHint.t); zoomHint.t = setTimeout(() => h.classList.remove('on'), 2200);
+}
+$('#zoomIn').onclick = () => zoomCenter(1.6);
+$('#zoomOut').onclick = () => zoomCenter(1 / 1.6);
+$('#zoomFit').onclick = () => { vb = { ...VB0 }; applyVB(); };
+// leva o item selecionado para a área visível quando a planta está aproximada
+function revealSel() {
+  if (zoomLevel() <= 1.01 || !sel) return;
+  let r = null;
+  if (sel.furn) r = furnByCode(sel.furn);
+  else if (sel.equip) r = eqById(sel.equip);
+  else if (sel.block) r = blockById(sel.block);
+  else if (sel.zone) r = ZONES.find(z => z.id === sel.zone);
+  if (!r) return;
+  const inView = r.x >= vb.x && r.y >= vb.y && r.x + r.w <= vb.x + vb.w && r.y + r.h <= vb.y + vb.h;
+  if (inView) return;
+  vb.x = r.x + r.w / 2 - vb.w / 2; vb.y = r.y + r.h / 2 - vb.h / 2; applyVB();
+}
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = svgPoint(e), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  zoomAt(Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0018)), p.x, p.y);
+}, { passive: false });
+svg.addEventListener('dblclick', e => {
+  if (drawMode || placing) return;
+  const p = svgPoint(e); zoomAt(e.shiftKey ? 1 / 2 : 2, p.x, p.y);
+});
+const ptrs = new Map();
+let pinch = null, pan = null, lastTap = null;
+const isEmptyTarget = t => !t.closest('[data-furn],[data-equip],[data-block],[data-door],[data-resize]');
+function startPinch() {
+  if (drag) {                // um dedo estava arrastando um móvel: desfaz e passa a ser zoom
+    if (drag.f && drag.moved && drag.ox != null) { drag.f.x = drag.ox; drag.f.y = drag.oy; drag.f.w = drag.ow; drag.f.h = drag.oh; }
+    drag = null; draft = null; document.body.classList.remove('dragging'); renderMap();
+  }
+  pan = null; svg.classList.remove('panning');
+  const [a, b] = [...ptrs.values()], mid = { clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 };
+  pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, w0: vb.w, p0: svgPoint(mid) };
+}
+svg.addEventListener('pointerdown', e => {
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { startPinch(); e.stopImmediatePropagation(); e.preventDefault(); return; }
+  if (ptrs.size > 2) { e.stopImmediatePropagation(); return; }
+  if (e.button !== 0 || drawMode || placing) return;
+  if (!canEdit() || isEmptyTarget(e.target)) {
+    pan = { id: e.pointerId, cx: e.clientX, cy: e.clientY, x0: vb.x, y0: vb.y, k: vb.w / svg.getBoundingClientRect().width, moved: false, touch: e.pointerType === 'touch' };
+    if (canEdit()) try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+}, true);
+svg.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && ptrs.size >= 2) {
+    e.stopImmediatePropagation();
+    const [a, b] = [...ptrs.values()], mid = { clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 };
+    vb.w = pinch.w0 * pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1); applyVB();
+    const now = svgPoint(mid);
+    vb.x += pinch.p0.x - now.x; vb.y += pinch.p0.y - now.y; applyVB();
+    return;
+  }
+  if (pan && pan.id === e.pointerId) {
+    const dx = e.clientX - pan.cx, dy = e.clientY - pan.cy;
+    if (!pan.moved && Math.hypot(dx, dy) < 6) return;
+    if (!pan.moved) {
+      pan.moved = true; svg.classList.add('panning');
+      if (drag && drag.mode === 'none') drag = null;     // somente leitura: deixa de ser um clique
+      if (zoomLevel() <= 1.01 && !pan.touch) zoomHint('Use a roda do mouse ou os botões ＋ − para aproximar');
+    }
+    e.stopImmediatePropagation();
+    vb.x = pan.x0 - dx * pan.k; vb.y = pan.y0 - dy * pan.k; applyVB();
+  }
+}, true);
+function endPointer(e) {
+  const wasPinch = !!pinch;
+  ptrs.delete(e.pointerId);
+  if (pinch && ptrs.size < 2) { pinch = null; suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
+  if (pan && pan.id === e.pointerId) {
+    const moved = pan.moved;
+    svg.classList.remove('panning');
+    try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
+    else if (canEdit() && e.type === 'pointerup' && !drag) {
+      // edição: clique simples num espaço vazio seleciona (a captura do ponteiro impede o click normal)
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+      clickSelect(document.elementFromPoint(e.clientX, e.clientY) || svg);
+    }
+    pan = null;
+    // toque duplo (celular) aproxima
+    if (!moved && !wasPinch && e.pointerType === 'touch' && e.type === 'pointerup') {
+      const t = Date.now();
+      if (lastTap && t - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+        const p = svgPoint(e); zoomAt(2, p.x, p.y); lastTap = null;
+      } else lastTap = { t, x: e.clientX, y: e.clientY };
+    }
+  }
+}
+svg.addEventListener('pointerup', endPointer, true);
+svg.addEventListener('pointercancel', endPointer, true);
+applyVB();
 
 /* Clique em etapas: móvel inteiro → (armário da bancada) → gaveta/prateleira */
 function clickSelect(target) {
@@ -1485,6 +1901,7 @@ function startPlacing(code) {
 
 /* ===================== SELEÇÃO / INFO ===================== */
 function select(code) {
+  selItemId = null;
   if (code == null) sel = null;
   else if (String(code).startsWith('PORTA:')) sel = { door: code.slice(6) };
   else if (String(code).startsWith('MESA:')) sel = { block: code.slice(5) };
@@ -1494,6 +1911,7 @@ function select(code) {
     sel = p ? { zone: p.zone, furn: p.furn, cab: p.cab, comp: p.comp } : null;
   }
   renderMap(); renderInfo(); renderResults();
+  if (typeof revealSel === 'function') revealSel();
 }
 
 /* ---------- renumeração (atualiza os códigos dos materiais) ---------- */
@@ -1513,7 +1931,7 @@ function applyFurnRemap(remap) {          // remap: Map(códigoAntigo -> código
 }
 function renumberFurniture(f, newNum) {
   const other = DB.furniture.find(x => x !== f && x.zone === f.zone && x.type === f.type && x.num === newNum);
-  const newCode = `${f.zone}${f.type}${newNum}`, oldCode = f.code;
+  const newCode = `${f.zone}-${f.type}${newNum}`, oldCode = f.code;
   const remap = new Map([[oldCode, newCode]]);
   if (other) remap.set(other.code, oldCode);
   applyFurnRemap(remap);
@@ -1576,7 +1994,7 @@ function resequenceCabs(f) {
 function resequenceFurniture(zone, type) {
   const list = DB.furniture.filter(f => f.zone === zone && f.type === type).sort((a, b) => a.num - b.num);
   const remap = new Map();
-  list.forEach((f, i) => { const nc = `${zone}${type}${i + 1}`; if (nc !== f.code) remap.set(f.code, nc); });
+  list.forEach((f, i) => { const nc = `${zone}-${type}${i + 1}`; if (nc !== f.code) remap.set(f.code, nc); });
   applyFurnRemap(remap);
   return remap.size;
 }
@@ -1594,11 +2012,17 @@ function unitEditor(u) {
     <button class="btn small" data-renum="comps" data-unit="${u.code}" style="margin-top:4px">Renumerar gavetas/prateleiras em sequência</button>` : ''}`;
 }
 function renderInfo() {
-  renderInfoInner();
-  if (!canEdit()) {
-    $('#info').querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
-    $('#info').querySelectorAll('h3').forEach(h => { if (/^Editar/i.test(h.textContent)) h.textContent = 'Detalhes'; });
+  const it = selItemId && DB.items.find(i => i.id === selItemId);
+  if (!canEdit()) {     // estudante: sem o painel "Local selecionado"; só o cartão do material buscado
+    $('#info').innerHTML = it ? itemCard(it) : `<h3>Como usar</h3>
+      <p class="muted">Digite no campo de cima o nome do material, a categoria ou o código do local.</p>
+      <p class="muted">Clique no material na lista de resultados: o local exato acende em <b style="color:var(--hl)">laranja</b> na planta, até a gaveta ou prateleira.</p>
+      <p class="muted">Depois, conte para todo mundo se ele <b>ainda está lá</b>, se está <b>acabando</b> ou se você <b>não encontrou</b>.</p>
+      <p class="muted">Para aproximar a planta, use a roda do mouse, a pinça com dois dedos no celular ou os botões ＋ −.</p>`;
+    return;
   }
+  renderInfoInner();
+  if (it) $('#info').insertAdjacentHTML('afterbegin', itemCard(it));
 }
 function renderInfoInner() {
   const box = $('#info');
@@ -1607,9 +2031,9 @@ function renderInfoInner() {
       <p class="muted">Busque um material no campo de cima ou clique em uma sala, móvel ou gaveta da planta.</p>
       <p class="muted">Os móveis com contorno <b style="color:var(--match)">azul</b> têm itens da busca atual. O destaque <b style="color:var(--hl)">laranja</b> mostra o local selecionado.</p>
       <p class="muted"><b>Clique</b> em um móvel para selecioná-lo inteiro. Com ele selecionado, clique em uma gaveta ou prateleira (ou, nas bancadas, em um armário) para ver só o que tem nela.</p>
-      <p class="muted">Bancadas podem ter vários armários (<code>3B1A2</code>), e cada armário tem suas gavetas e prateleiras (<code>3B1A2G1</code>).</p>
-      <p class="muted"><b>Para mudar a planta:</b> clique e arraste um armário ou bancada. Com ele selecionado, arraste o quadradinho do canto inferior direito para mudar o tamanho. Cada móvel só se move dentro da própria sala.</p>
-      <p class="muted"><b>Equipamentos</b> (estufas, geladeira, ultrassom…) aparecem com ícone. Borda contínua = fixo; borda tracejada = móvel.</p>
+      <p class="muted">Bancadas podem ter vários armários (<code>101-B1A2</code>), e cada armário tem suas gavetas e prateleiras (<code>101-B1A2G1</code>).</p>
+      <p class="muted"><b>Para mudar a planta:</b> clique e arraste um armário ou bancada. Com ele selecionado, arraste o quadradinho do canto inferior direito para mudar o tamanho. Cada móvel só se move dentro da própria sala. Para <b>excluir</b>, selecione e aperte a tecla <b>Delete</b> (pede confirmação).</p>
+      <p class="muted"><b>Equipamentos</b> (estufas, ultrassom…) aparecem com ícone. A <b>geladeira</b> (❄, código GL) funciona como um armário: tem prateleiras e gavetas onde os materiais podem ser guardados. Borda contínua = fixo; borda tracejada = móvel.</p>
       <p class="muted">As bolinhas coloridas dentro das gavetas e prateleiras indicam a natureza dos materiais guardados ali.</p>`;
     return;
   }
@@ -1639,6 +2063,10 @@ function renderInfoInner() {
   if (sel.block) {
     const b = blockById(sel.block);
     if (!b) { sel = null; return renderInfo(); }
+    if (b.alm && !canEdit()) {
+      box.innerHTML = `<h3>Almoxarifado</h3><p class="muted">As informações de empréstimos ficam visíveis apenas para os responsáveis do laboratório.</p>`;
+      return;
+    }
     if (b.alm) {
       const open = getLoans().filter(loanOpen).sort((x, y) => (x.date || '').localeCompare(y.date || ''));
       box.innerHTML = `<h3>Almoxarifado</h3>
@@ -1687,17 +2115,17 @@ function renderInfoInner() {
         <div><label>Número</label><input type="number" min="1" max="99" data-fnum="${f.code}" value="${f.num}"></div>
         <div><button class="btn small" data-renum="furn" data-code="${f.code}" style="margin-bottom:4px" title="Fecha os buracos na numeração (ex.: 1, 2, 4 → 1, 2, 3)">Renumerar ${TYPE[f.type].toLowerCase()}s de ${esc(salaNome(f.zone))} em sequência</button></div>
       </div>
-      <label>Descrição</label><input data-fedit="desc" value="${esc(f.desc)}" placeholder="${f.type === 'B' ? 'Ex.: Bancada de eletrônica' : 'Ex.: Armário de vidrarias'}">`;
+      <label>Descrição</label><input data-fedit="desc" value="${esc(f.desc)}" placeholder="${f.type === 'B' ? 'Ex.: Bancada de eletrônica' : f.type === 'GL' ? 'Ex.: Geladeira de reagentes (2–8 °C)' : 'Ex.: Armário de vidrarias'}">`;
     if (f.type === 'B') {
       html += `<label>Armários desta bancada</label>
         ${unitsOf(f).map(u => {
           const g = u.holder.comps.filter(c => c[0] === 'G').length, pr = u.holder.comps.filter(c => c[0] === 'P').length;
-          return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+          return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px;flex-wrap:wrap">
             <code style="min-width:62px;cursor:pointer" data-sel="${u.code}">${u.code}</code><span>Armário</span>
-            <input type="number" min="1" max="99" data-cabnum="${u.num}" value="${u.num}" style="width:62px">
-            <span class="muted" style="font-size:12px;flex:1">${g}G · ${pr}P · ${plural(itemsAt({ cab: u.code }).length, 'item', 'itens')}</span>
+            <input type="number" min="1" max="99" data-cabnum="${u.num}" value="${u.num}" style="width:58px">
             <button class="icon" data-sel="${u.code}" title="Editar gavetas e prateleiras deste armário">✎</button>
-            <button class="icon" data-cabdel="${u.num}" title="Excluir armário">✕</button></div>`;
+            <button class="icon" data-cabdel="${u.num}" title="Excluir armário">✕</button>
+            <span class="muted" style="font-size:12px;flex-basis:100%;padding-left:2px">${plural(g, 'gaveta', 'gavetas')} · ${plural(pr, 'prateleira', 'prateleiras')} · ${plural(itemsAt({ cab: u.code }).length, 'item', 'itens')}</span></div>`;
         }).join('') || '<p class="muted" style="margin:4px 0">Nenhum armário ainda.</p>'}
         <div class="actions" style="margin-top:6px"><button class="btn small" data-cabadd="${f.code}">＋ Armário</button>
         ${f.cabs.length > 1 ? `<button class="btn small" data-renum="cabs" data-code="${f.code}">Renumerar armários em sequência</button>` : ''}</div>`;
@@ -1735,13 +2163,171 @@ function searchItems(q) {
     norm(it.loc).includes(nq) || norm(cat(it.cat).name).includes(nq) || norm(locLabel(it.loc)).includes(nq));
 }
 
+/* ---------- validade e situação dos materiais ---------- */
+const DIAS_AVISO_VALIDADE = 30;
+function diasAte(iso) { return iso ? Math.round((Date.parse(iso + 'T12:00:00') - Date.parse(todayISO() + 'T12:00:00')) / 864e5) : null; }
+function validadeInfo(it) {
+  if (!it.validade) return null;
+  const d = diasAte(it.validade);
+  if (d < 0) return { cls: 'bad', txt: `Vencido em ${fmtDate(it.validade)}`, level: 'venceu' };
+  if (d <= DIAS_AVISO_VALIDADE) return { cls: 'warn', txt: d === 0 ? 'Vence hoje' : `Vence em ${d} dia${d > 1 ? 's' : ''}`, level: 'vence' };
+  return { cls: 'soft', txt: `Validade ${fmtDate(it.validade)}`, level: '' };
+}
+const STATUS = { acabando: { cls: 'warn', txt: 'Acabando' }, nao_encontrado: { cls: 'bad', txt: 'Não encontrado' } };
+function itemBadges(it, withOkValidity) {
+  const out = [], st = STATUS[it.status], v = validadeInfo(it);
+  if (st) out.push(`<span class="badge ${st.cls}">${st.txt}</span>`);
+  if (v && (v.level || withOkValidity)) out.push(`<span class="badge ${v.cls}">${v.txt}</span>`);
+  return out.join(' ');
+}
+const needsAttention = it => !!STATUS[it.status] || !!(validadeInfo(it) || {}).level;
+function attentionGroups() {
+  const items = DB.items || [];
+  return [
+    { key: 'nao_encontrado', title: 'Não encontrados', cls: 'red', list: items.filter(i => i.status === 'nao_encontrado') },
+    { key: 'acabando', title: 'Acabando', cls: 'amber', list: items.filter(i => i.status === 'acabando') },
+    { key: 'venceu', title: 'Vencidos', cls: 'red', list: items.filter(i => (validadeInfo(i) || {}).level === 'venceu') },
+    { key: 'vence', title: `Vencem nos próximos ${DIAS_AVISO_VALIDADE} dias`, cls: 'amber', list: items.filter(i => (validadeInfo(i) || {}).level === 'vence') },
+  ];
+}
+const fmtWhen = t => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+// empréstimos vencidos e não devolvidos (só quem edita recebe os empréstimos do servidor)
+const lateLoans = () => canEdit() ? getLoans().filter(loanLate).sort((a, b) => a.due < b.due ? -1 : 1) : [];
+const diasAtraso = l => Math.round((Date.parse(todayISO()) - Date.parse(l.due)) / 864e5);
+function renderAlertsCount() {
+  const n = new Set(attentionGroups().flatMap(g => g.list.map(i => i.id))).size + lateLoans().length, b = $('#alertsCount');
+  b.textContent = n; b.hidden = !n;
+}
+function renderAlerts() {
+  const gs = attentionGroups();
+  $('#alertsList').innerHTML = gs.filter(g => g.list.length).map(g => `<div class="asec ${g.cls}">${g.title} (${g.list.length})</div>` +
+    g.list.map(it => {
+      const det = (g.key === 'venceu' || g.key === 'vence') ? validadeInfo(it).txt
+        : `Avisado por ${esc(it.statusBy || '?')} em ${fmtWhen(it.statusAt)}${it.statusNote ? ` · “${esc(it.statusNote)}”` : ''}`;
+      const acao = (g.key === 'venceu' || g.key === 'vence')
+        ? `<button class="btn small" data-alert="validade" data-id="${it.id}">Reposto: nova validade</button>`
+        : it.status === 'nao_encontrado'
+          ? `<button class="btn small" data-alert="confirmar" data-id="${it.id}" title="O material sumiu mesmo: o bichinho de quem avisou ganha um petisco">Sumiu mesmo</button><button class="btn small" data-alert="alarme" data-id="${it.id}" title="O material estava no lugar">Estava lá</button>`
+          : `<button class="btn small" data-alert="resolver" data-id="${it.id}">Resolvido</button>`;
+      return `<div class="arow"><span class="dot" style="background:${cat(it.cat).color}"></span>
+        <div class="name"><div><b>${esc(it.name)}</b> <a href="#" data-alert="show" data-id="${it.id}"><code>${esc(it.loc)}</code></a></div><div>${det}</div></div>
+        ${acao}<button class="btn small" data-alert="show" data-id="${it.id}">Mostrar</button></div>`;
+    }).join('')).join('') + (ll => ll.length ? `<div class="asec red">Empréstimos atrasados (${ll.length})</div>` + ll.map(l => {
+      const d = diasAtraso(l);
+      return `<div class="arow"><span class="dot" style="background:#c02626"></span>
+        <div class="name"><div><b>${esc(l.equip)}</b>${l.qty ? ` <span class="muted">(${esc(l.qty)})</span>` : ''} com ${esc(l.borrower)}</div>
+        <div>Devolução prevista para ${fmtDate(l.due)} · ${plural(d, 'dia', 'dias')} de atraso${l.lender ? ` · emprestado por ${esc(l.lender)}` : ''}</div></div>
+        <button class="btn small" data-alert="loanret" data-loan="${l.id}">✓ Devolvido</button><button class="btn small" data-alert="loanshow" data-loan="${l.id}">Ver no almoxarifado</button></div>`;
+    }).join('') : '')(lateLoans()) || '<p class="muted">Nada precisando de atenção agora. 🎉</p>';
+}
+$('#alertsBtn').onclick = () => { renderAlerts(); $('#alertsModal').hidden = false; };
+$('#alertsClose').onclick = () => { $('#alertsModal').hidden = true; };
+$('#alertsModal').addEventListener('click', async e => {
+  if (e.target.id === 'alertsModal') { $('#alertsModal').hidden = true; return; }
+  const b = e.target.closest('[data-alert]'); if (!b) return;
+  e.preventDefault();
+  if (b.dataset.loan) {
+    const l = getLoans().find(x => x.id === b.dataset.loan); if (!l) return;
+    if (b.dataset.alert === 'loanshow') { $('#alertsModal').hidden = true; showTab('alm'); loanFilter = 'late'; renderLoans(); return; }
+    if (b.dataset.alert === 'loanret') { await loanAction('ret', l.id); renderAlerts(); renderAlertsCount(); }
+    return;
+  }
+  const it = DB.items.find(i => i.id === b.dataset.id); if (!it) return;
+  if (b.dataset.alert === 'show') { $('#alertsModal').hidden = true; showItem(it.id); return; }
+  if (b.dataset.alert === 'confirmar' || b.dataset.alert === 'alarme') {
+    const confirmado = b.dataset.alert === 'confirmar';
+    b.disabled = true;
+    if (!MODO_LOCAL) { try { const r = await api('validarAviso', { itemId: it.id, confirmado }); if (r.premiado) toast(`O bichinho de ${esc(r.para)} ganhou um petisco. 🦟`); } catch (err) {} }
+    else if (confirmado && it.statusBy === 'local') { const l = petLocal() || {}; if (l.pend && l.pend[it.id]) { delete l.pend[it.id]; localStorage.setItem(PET_LOCAL_KEY, JSON.stringify(l)); petReagir(petAlimentarLocal('nao_encontrado', it.id)); } }
+    it.status = 'ok';
+    it.reports = (it.reports || []).concat([{ kind: confirmado ? 'confirmado' : 'estava_la', by: USER ? USER.email : 'local', at: Date.now() }]).slice(-10);
+    delete it.statusNote;
+    save(); renderAlerts(); renderAlertsCount(); toast(confirmado ? `“${esc(it.name)}” confirmado como sumido.` : `“${esc(it.name)}” estava no lugar: aviso encerrado.`);
+  } else if (b.dataset.alert === 'resolver') {
+    it.status = 'ok';
+    it.reports = (it.reports || []).concat([{ kind: 'resolvido', by: USER ? USER.email : 'local', at: Date.now() }]).slice(-10);
+    delete it.statusNote;
+    save(); renderAlerts(); toast(`“${esc(it.name)}” marcado como resolvido.`);
+  } else if (b.dataset.alert === 'validade') {
+    const v = await uiPrompt(`Nova validade de “${it.name}” (deixe em branco se não tiver validade):`, { type: 'date', okLabel: 'Salvar' });
+    if (v === null) return;
+    if (v) it.validade = v; else delete it.validade;
+    delete it.avisoValidade;
+    save(); renderAlerts(); toast(`Validade de “${esc(it.name)}” atualizada.`);
+  }
+});
+
+/* ---------- "Este produto ainda está aqui?" ---------- */
+let selItemId = null;
+function showItem(id) {
+  const it = DB.items.find(i => i.id === id); if (!it) return;
+  select(it.loc); selItemId = id; renderInfo(); renderResults();
+  if (window.innerWidth < 900) $('.mapwrap').scrollIntoView({ behavior: 'smooth' });
+}
+function itemCard(it) {
+  const c = cat(it.cat), st = STATUS[it.status];
+  const last = it.status && st ? `${st.cls === 'bad' ? '⚠' : '•'} Marcado como “${st.txt.toLowerCase()}” por ${esc(it.statusBy || '?')} em ${fmtWhen(it.statusAt)}${it.statusNote ? ` · “${esc(it.statusNote)}”` : ''}`
+    : it.lastSeen ? `✓ Confirmado aqui por ${esc(it.lastSeen.by)} em ${fmtWhen(it.lastSeen.at)}` : '';
+  return `<div class="icard">
+    <div class="ich"><span class="dot" style="background:${c.color}"></span>${esc(it.name)}</div>
+    <div class="icm">${esc(c.name)}${it.qty ? ' · ' + esc(it.qty) : ''}<br>${locLabel(it.loc)} · <code>${esc(it.loc)}</code></div>
+    ${itemBadges(it, true) ? `<div style="margin-top:6px">${itemBadges(it, true)}</div>` : ''}
+    ${last ? `<div class="icm" style="margin-top:6px">${last}</div>` : ''}
+    <div class="icq">Este produto ainda está aqui?<small>Sua resposta ajuda todo o laboratório a manter o estoque em dia.</small></div>
+    <div class="icb">
+      <button class="rep r-ok" data-report="ok" data-id="${it.id}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>Sim, está aqui</button>
+      <button class="rep r-low" data-report="acabando" data-id="${it.id}"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 10.5v3"/><path d="M6 10v4"/></svg>Está acabando</button>
+      <button class="rep r-miss" data-report="nao_encontrado" data-id="${it.id}"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8.3 8.3l4.4 4.4m0-4.4l-4.4 4.4"/></svg>Não encontrei</button>
+    </div></div>`;
+}
+async function waitPush() {   // garante que alterações pendentes foram salvas antes de mexer no servidor
+  if (pendingPush) { clearTimeout(pushTimer); await pushNow(); }
+  while (pushing) await new Promise(r => setTimeout(r, 200));
+}
+async function reportItem(kind, id) {
+  const it = DB.items.find(i => i.id === id); if (!it) return;
+  let note = '', petRes = null;
+  if (kind !== 'ok') {
+    note = await uiPrompt(kind === 'nao_encontrado'
+      ? `Avisar os administradores que “${it.name}” não foi encontrado em ${it.loc}? Se quiser, deixe uma observação (opcional).`
+      : `Avisar os administradores que “${it.name}” está acabando? Se quiser, deixe uma observação (opcional).`,
+      { okLabel: 'Avisar', placeholder: 'Ex.: procurei na gaveta e nas bancadas próximas' });
+    if (note === null) return;
+  }
+  const btns = document.querySelectorAll(`[data-report][data-id="${id}"]`);
+  btns.forEach(b => { b.disabled = true; });
+  const clicked = document.querySelector(`[data-report="${kind}"][data-id="${id}"]`);
+  if (clicked) clicked.innerHTML = '<span class="spin" style="width:12px;height:12px"></span>Enviando…';
+  try {
+    if (MODO_LOCAL) {
+      const at = Date.now(), by = 'local';
+      it.reports = (it.reports || []).concat([{ kind, by, at, note }]).slice(-10);
+      if (kind === 'ok') { it.status = 'ok'; it.lastSeen = { by, at }; } else Object.assign(it, { status: kind, statusBy: by, statusAt: at, statusNote: note });
+      save();
+      petRes = kind === 'nao_encontrado' ? (() => { const l = petLocal() || {}; l.pend = Object.assign(l.pend || {}, { [id]: at }); localStorage.setItem(PET_LOCAL_KEY, JSON.stringify(l)); return { pendente: true, pet: l }; })() : petAlimentarLocal(kind, id);
+    } else {
+      await waitPush();
+      const r = await api('report', { itemId: id, kind, note });
+      if (!r.ok) { uiAlert(r.error || 'Não foi possível enviar.'); return; }
+      petRes = r.pet;
+      await loadServer();
+    }
+    selItemId = id; renderInfo();
+    toast(kind === 'ok' ? 'Obrigado por confirmar!' : 'Obrigado! Os administradores foram avisados por e-mail.');
+    if (petRes) setTimeout(() => petReagir(petRes), 900);
+  } catch (err) { if (!err.auth) uiAlert('Sem conexão com o servidor. Tente de novo.'); }
+  finally { renderInfo(); }
+}
+
 function itemRow(it) {
   const c = cat(it.cat);
   const on = sel && sel.comp && parseLoc(it.loc)?.comp === sel.comp;
-  return `<div class="row${on ? ' on' : ''}" data-sel="${esc(it.loc)}">
+  const sel2 = selItemId === it.id;
+  return `<div class="row${on || sel2 ? ' on' : ''}" data-sel="${esc(it.loc)}" data-item="${it.id}">
     <span class="dot" style="background:${c.color}" title="${esc(c.name)}"></span>
     <div class="name"><div>${esc(it.name)}${it.qty ? ` <span class="muted">· ${esc(it.qty)}</span>` : ''}</div><div>${locLabel(it.loc)}</div>
-      ${(l => l ? `<div><span class="badge ${loanLate(l) ? 'late' : 'open'}">Emprestado para ${esc(l.borrower)} desde ${fmtDate(l.date)}${loanLate(l) ? ' · atrasado' : ''}</span></div>` : '')(openLoanForItem(it.id))}</div>
+      ${itemBadges(it) ? `<div>${itemBadges(it)}</div>` : ''}
+      ${(l => l && canEdit() ? `<div><span class="badge ${loanLate(l) ? 'late' : 'open'}">Emprestado para ${esc(l.borrower)} desde ${fmtDate(l.date)}${loanLate(l) ? ' · atrasado' : ''}</span></div>` : '')(openLoanForItem(it.id))}</div>
     <span class="code">${esc(it.loc)}</span>
     <button class="icon" data-edit="${it.id}" title="Editar">✎</button>
     <button class="icon" data-del="${it.id}" title="Excluir">✕</button>
@@ -1758,7 +2344,7 @@ function renderResults() {
   $('#results').innerHTML =
     (blocks.length ? `<h3>Móveis fixos</h3>` + blocks.map(b => `<div class="row" data-sel="MESA:${b.id}"><span class="dot" style="background:#c9bfa8;border-radius:3px"></span><div class="name"><div>${esc(b.name)}</div><div>Móvel fixo</div></div></div>`).join('') : '') +
     (eqs.length ? `<h3>Equipamentos</h3>` + eqs.map(e => `<div class="row" data-sel="EQ:${e.id}"><span class="dot" style="background:${eqKind(e).color};border-radius:3px"></span><div class="name"><div>${esc(e.name)}</div><div>${eqKind(e).name} ${e.fixed ? 'fixo' : 'móvel'} · ${eqRoom(e)}</div></div></div>`).join('') : '') +
-    (loans.length ? `<h3>Emprestados (almoxarifado)</h3>` + loans.map(loanCard).join('') : '') +
+    (loans.length && canEdit() ? `<h3>Emprestados (almoxarifado)</h3>` + loans.map(loanCard).join('') : '') +
     `<h3>${q ? `${list.length} material(is) para “${esc(q)}”` : `Todos os materiais (${list.length})`}</h3>` +
     (list.length ? list.map(itemRow).join('') : `<p class="muted">Nada encontrado. Confira a grafia ou cadastre o material na aba Cadastrar.</p>`);
 }
@@ -1773,16 +2359,63 @@ $('#q').addEventListener('input', () => {
   if (res.length === 1 && q !== lastQ) select(res[0].loc);
   else { renderMap(); renderResults(); }
   lastQ = q;
+  renderSuggest();
+});
+
+/* ---------- lista de resultados do estudante (abaixo da busca) ---------- */
+let sugIdx = -1, sugList = [];
+function hideSuggest() { const b = $('#qsug'); b.hidden = true; $('#q').setAttribute('aria-expanded', 'false'); sugIdx = -1; }
+function renderSuggest() {
+  const box = $('#qsug'), q = $('#q').value.trim();
+  if (canEdit() || !q) { hideSuggest(); return; }
+  const items = searchItems(q).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).slice(0, 30);
+  const eqs = getEquip().filter(e => norm(e.name).includes(norm(q)) || norm(eqKind(e).name).includes(norm(q))).slice(0, 8);
+  sugList = [...items.map(it => ({ t: 'i', it })), ...eqs.map(e => ({ t: 'e', e }))];
+  if (sugIdx >= sugList.length) sugIdx = -1;
+  box.innerHTML = !sugList.length ? `<div class="snone">Nenhum material encontrado para “${esc(q)}”. Confira a grafia ou tente outra palavra.</div>` :
+    (items.length ? `<div class="shead">${plural(items.length, 'material', 'materiais')}</div>` : '') +
+    sugList.map((s, i) => s.t === 'i'
+      ? `<div class="srow${i === sugIdx ? ' on' : ''}" role="option" data-sug="${i}"><span class="dot" style="background:${cat(s.it.cat).color}"></span>
+          <div class="nm"><div>${esc(s.it.name)}${s.it.qty ? ` <span class="muted">· ${esc(s.it.qty)}</span>` : ''}</div><div>${esc(locLabel(s.it.loc))}</div></div><code>${esc(s.it.loc)}</code></div>`
+      : (i === items.length ? `<div class="shead">Equipamentos</div>` : '') +
+        `<div class="srow${i === sugIdx ? ' on' : ''}" role="option" data-sug="${i}"><span class="dot" style="background:${eqKind(s.e).color};border-radius:3px"></span>
+          <div class="nm"><div>${esc(s.e.name)}</div><div>${eqKind(s.e).name} · ${eqRoom(s.e)}</div></div></div>`).join('');
+  box.hidden = false; $('#q').setAttribute('aria-expanded', 'true');
+}
+function pickSuggest(i) {
+  const s = sugList[i]; if (!s) return;
+  hideSuggest();
+  if (s.t === 'i') showItem(s.it.id); else select('EQ:' + s.e.id);
+  if (window.matchMedia('(pointer: coarse)').matches) $('#q').blur();   // celular: fecha o teclado
+}
+$('#qsug').addEventListener('pointerdown', e => e.preventDefault());   // não tira o foco da busca
+$('#qsug').addEventListener('click', e => { const r = e.target.closest('[data-sug]'); if (r) pickSuggest(+r.dataset.sug); });
+$('#q').addEventListener('focus', () => { if (!canEdit()) renderSuggest(); });
+$('#q').addEventListener('blur', () => setTimeout(hideSuggest, 120));
+$('#q').addEventListener('keydown', e => {
+  if (canEdit()) return;
+  const box = $('#qsug');
+  if (e.key === 'Escape') { hideSuggest(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (box.hidden) renderSuggest();
+    if (!sugList.length) return;
+    e.preventDefault();
+    sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + sugList.length) % sugList.length;
+    box.querySelectorAll('.srow').forEach(r => r.classList.toggle('on', +r.dataset.sug === sugIdx));
+    box.querySelector('.srow.on')?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    if (sugList.length) { e.preventDefault(); pickSuggest(sugIdx >= 0 ? sugIdx : 0); }
+  }
 });
 
 /* ===================== ÁRVORE DE ZONAS ===================== */
 function renderRoomCodes() {
-  $('#roomCodes').innerHTML = '<b>O primeiro número do código é a sala:</b> ' +
-    [...ZONES].sort((a, b) => a.id - b.id).map(z => `<code>${z.id}</code> = ${esc(salaNome(z.id))}`).join(' · ');
+  $('#roomCodes').innerHTML = '<b>O início do código é a sala:</b> ' +
+    [...ZONES].sort(zoneSort).map(z => `<code>${z.id}</code> = ${esc(salaNome(z.id))}`).join(' · ');
 }
 function renderTree() {
   renderRoomCodes();
-  const zones = [...ZONES].sort((a, b) => a.id - b.id);
+  const zones = [...ZONES].sort(zoneSort);
   $('#tree').innerHTML = zones.map(z => {
     const furns = DB.furniture.filter(f => f.zone === z.id).sort((a, b) => a.code.localeCompare(b.code));
     const n = itemsAt({ zone: z.id }).length;
@@ -1824,11 +2457,11 @@ function onSubmit(form, handler) {
 /* ===================== CADASTRO DE MATERIAL ===================== */
 const F = $('#itemForm');
 function fillZoneSelect(selEl, value) {
-  selEl.innerHTML = [...ZONES].sort((a, b) => a.id - b.id).map(z => `<option value="${z.id}">${esc(salaNome(z.id))} (${z.id})</option>`).join('');
+  selEl.innerHTML = [...ZONES].sort(zoneSort).map(z => `<option value="${z.id}">${esc(salaNome(z.id))}${salaCurta(z.id).toUpperCase() !== z.id ? ' (' + z.id + ')' : ''}</option>`).join('');
   if (value != null) selEl.value = value;
 }
 function fillFurnSelect(value) {
-  const z = +F.zone.value;
+  const z = F.zone.value;
   const furns = DB.furniture.filter(f => f.zone === z).sort((a, b) => a.code.localeCompare(b.code));
   F.furn.innerHTML = furns.map(f => `<option value="${f.code}">${f.code} · ${TYPE[f.type]} ${f.num}</option>`).join('') || '<option value="">(nenhum)</option>';
   if (value) F.furn.value = value;
@@ -1849,7 +2482,7 @@ function currentUnitCode() {
 }
 function fillCompSelect(value) {
   const u = unitByCode(currentUnitCode());
-  F.comp.innerHTML = `<option value="">(armário inteiro)</option>` + (u ? sortComps(u.holder.comps).map(c => `<option value="${c}">${c} · ${CTYPE[c[0]]} ${c.slice(1)}</option>`).join('') : '');
+  F.comp.innerHTML = `<option value="">(${furnByCode(F.furn.value)?.type === 'GL' ? 'geladeira inteira' : 'armário inteiro'})</option>` + (u ? sortComps(u.holder.comps).map(c => `<option value="${c}">${c} · ${CTYPE[c[0]]} ${c.slice(1)}</option>`).join('') : '');
   if (!u && furnByCode(F.furn.value)?.type === 'B') F.comp.innerHTML = `<option value="">—</option>`;
   if (value != null) F.comp.value = value;
   updatePreview();
@@ -1900,7 +2533,7 @@ function editItem(id) {
   if (!it) return;
   showTab('cadastro');
   editingId = id;
-  F.name.value = it.name; F.qty.value = it.qty || ''; F.notes.value = it.notes || '';
+  F.name.value = it.name; F.qty.value = it.qty || ''; F.notes.value = it.notes || ''; F.validade.value = it.validade || '';
   fillCatSelect(); F.cat.value = it.cat;
   prefillLocation(it.loc);
   $('#formTitle').textContent = 'Editar material';
@@ -1914,9 +2547,10 @@ onSubmit(F, e => {
   if (!F.furn.value) { uiAlert('Escolha um móvel (cadastre um na aba Configurar, se necessário).'); return; }
   const data = {
     name: F.name.value.trim(), cat: F.cat.value,
-    loc: formLoc(), qty: F.qty.value.trim(), notes: F.notes.value.trim(),
+    loc: formLoc(), qty: F.qty.value.trim(), notes: F.notes.value.trim(), validade: F.validade.value || '',
   };
-  if (editingId) Object.assign(DB.items.find(i => i.id === editingId), data);
+  if (!data.validade) delete data.validade;
+  if (editingId) { const ed = DB.items.find(i => i.id === editingId); if (!data.validade) delete ed.validade; Object.assign(ed, data); }
   else DB.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data });
   const loc = data.loc, wasEdit = !!editingId;
   resetItemForm();
@@ -1932,9 +2566,9 @@ $('#cancelEdit').onclick = resetItemForm;
 /* ===================== CONFIGURAÇÃO: MÓVEIS ===================== */
 const FF = $('#furnForm');
 function nextFurnCode() {
-  const z = +FF.zone.value, t = FF.type.value;
+  const z = FF.zone.value, t = FF.type.value;
   const num = nextNum(z, t);
-  return { z, t, num, code: `${z}${t}${num}` };
+  return { z, t, num, code: `${z}-${t}${num}` };
 }
 function updateFurnPreview() {
   const n = nextFurnCode(), isB = n.t === 'B';
@@ -1965,7 +2599,7 @@ onSubmit(FF, e => {
 });
 
 function renderFurnList() {
-  const list = [...DB.furniture].sort((a, b) => a.zone - b.zone || a.code.localeCompare(b.code));
+  const list = [...DB.furniture].sort((a, b) => String(a.zone).localeCompare(String(b.zone), 'pt-BR', { numeric: true }) || a.code.localeCompare(b.code));
   $('#furnList').innerHTML = list.map(f => `
     <div class="row" data-sel="${f.code}" style="flex-wrap:wrap">
       <code>${f.code}</code>
@@ -2016,14 +2650,14 @@ async function furnAction(act, code) {
 
 /* ===================== CONFIGURAÇÃO: CATEGORIAS ===================== */
 function renderRoomNames() {
-  $('#roomNames').innerHTML = [...ZONES].sort((a, b) => a.id - b.id).map(z => `
+  $('#roomNames').innerHTML = [...ZONES].sort(zoneSort).map(z => `
     <div class="row" style="cursor:default"><code style="min-width:34px;text-align:center">${z.id}</code>
-      <input data-roomname="${z.id}" value="${esc(salaNome(z.id))}" placeholder="${esc(z.nome || 'Sala ' + z.id)}" style="flex:1"></div>`).join('');
+ <input data-roomname="${z.id}" value="${esc(salaNome(z.id))}" placeholder="${esc(z.nome || 'Sala ' + z.id)}" style="flex:1"></div>`).join('');
 }
 $('#roomNames').addEventListener('change', e => {
   const t = e.target.closest('[data-roomname]'); if (!t) return;
   DB.roomNames = DB.roomNames || {};
-  const v = t.value.trim(), z = ZONES.find(z => z.id === +t.dataset.roomname);
+  const v = t.value.trim(), z = ZONES.find(z => z.id === t.dataset.roomname);
   if (!v || (z && v === z.nome)) delete DB.roomNames[t.dataset.roomname]; else DB.roomNames[t.dataset.roomname] = v;
   save();
 });
@@ -2189,7 +2823,7 @@ document.addEventListener('click', async e => {
     if (!d) return;
     if (da.dataset.doorAct === 'flip') d.side = -d.side;
     else if (da.dataset.doorAct === 'hinge') d.hinge = !d.hinge;
-    else if (da.dataset.doorAct === 'del') { DB.doors = getDoors().filter(x => x !== d); sel = null; }
+    else if (da.dataset.doorAct === 'del') { if (!(await uiConfirm('Excluir esta porta?'))) return; DB.doors = getDoors().filter(x => x !== d); sel = null; }
     save(); return;
   }
   const fa = t.closest('[data-fact]'); if (fa) return furnAction(fa.dataset.fact, fa.dataset.code);
@@ -2201,8 +2835,14 @@ document.addEventListener('click', async e => {
   const add = t.closest('[data-addhere]');
   if (add) { resetItemForm(); prefillLocation(add.dataset.addhere); showTab('cadastro'); F.name.focus(); return; }
   if (t.closest('input,select,textarea')) return;
+  const rp = t.closest('[data-report]');
+  if (rp) { e.preventDefault(); return reportItem(rp.dataset.report, rp.dataset.id); }
   const s = t.closest('[data-sel]');
-  if (s) { e.preventDefault(); select(s.dataset.sel); if (window.innerWidth < 900) $('.mapwrap').scrollIntoView({ behavior: 'smooth' }); }
+  if (s) {
+    e.preventDefault();
+    if (s.dataset.item) return showItem(s.dataset.item);
+    select(s.dataset.sel); if (window.innerWidth < 900) $('.mapwrap').scrollIntoView({ behavior: 'smooth' });
+  }
 });
 
 $('#info').addEventListener('change', e => {
@@ -2382,7 +3022,7 @@ async function loanAction(act, id) {
 
 function renderAll() {
   renderMap(); renderInfo(); renderResults(); renderTree();
-  renderFurnList(); renderCatList(); renderRoomNames(); renderLegend(); renderLoans();
+  renderFurnList(); renderCatList(); renderRoomNames(); renderLegend(); renderLoans(); renderAlertsCount();
   fillCatSelect();
   const zv = F.zone.value, fv = F.furn.value, bv = F.cab.value, cv = F.comp.value;
   fillZoneSelect(F.zone, zv || undefined);
@@ -2393,6 +3033,210 @@ function renderAll() {
 }
 
 boot().then(() => { if (!LF.date.value) LF.date.value = todayISO(); });
+
+/* =====================================================================
+   BICHINHO VIRTUAL — cada colaboração no "Ainda está aqui?" é uma refeição.
+   Os pontos ficam no servidor (aba Bichinhos); aqui só desenhamos e animamos.
+   ===================================================================== */
+const PET_LIM = [0, 10, 25, 45, 70, 100, 140, 190, 250, 330];
+const PET_NOMES = { comum: ['Ovo', 'Rachando', 'Filhote', 'Jovem'],
+  morcego: ['Morceguinho', 'Morcego', 'Morcego de óculos', 'Morcego de jaleco', 'Ecolocalizador', 'Mestre do ultrassom'],
+  golfinho: ['Golfinhinho', 'Golfinho', 'Golfinho de óculos', 'Golfinho de jaleco', 'Sonar', 'Mestre do sonar'],
+  coruja: ['Corujinha', 'Coruja', 'Coruja de óculos', 'Coruja de jaleco', 'Vigia', 'Mestra da vigília'] };
+const PET_FOME_DIAS = 3, PET_SONO_DIAS = 7;
+let PET = null, petMood = null, petMoodUntil = 0, petFrame = 0, petTimer = null;
+const petEtapa = p => { let e = 1; PET_LIM.forEach((l, i) => { if (p >= l) e = i + 1; }); return e; };
+function petNome(p) { const e = petEtapa(p.pontos); return e <= 4 ? PET_NOMES.comum[e - 1] : PET_NOMES[p.especie || 'golfinho'][e - 5]; }
+function petRumo(p) { if (p.especie) return p.especie; if (!(p.ok + p.low + p.miss)) return ''; return p.miss > p.ok && p.miss >= p.low ? 'morcego' : p.low > p.ok ? 'coruja' : 'golfinho'; }
+function petEstado() {
+  if (petMood && Date.now() < petMoodUntil) return petMood;
+  if (!PET || !PET.ultima) return 'normal';
+  const dias = (Date.now() - PET.ultima) / 864e5;
+  return dias >= PET_SONO_DIAS ? 'dormindo' : dias >= PET_FOME_DIAS ? 'fome' : 'normal';
+}
+/* ---------- desenho em pixel art (32 × 32) ---------- */
+const PA = (() => {
+  const N = 32, D = '#2a1f45', M = '#4a2f5e';
+  const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const toh = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const mix = (h, t, f) => { const a = hx(h), b = hx(t); return toh(a.map((v, i) => v + (b[i] - v) * f)); };
+  const lit = (h, f) => mix(h, '#fffbf0', f), drk = (h, f) => mix(h, '#2a1f45', f);
+  let PID = 0;
+  const G = () => ({ c: Array.from({ length: N }, () => Array(N).fill(null)), p: Array.from({ length: N }, () => Array(N).fill(0)), flat: [] });
+  function ell(g, cx, cy, rx, ry, col, pid) { pid = pid || ++PID; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (x + .5 - cx) / rx, dy = (y + .5 - cy) / ry; if (dx * dx + dy * dy <= 1) { g.c[y][x] = col; g.p[y][x] = pid; } } return pid; }
+  function poly(g, pts, col) { const pid = ++PID; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let ins = false; const X = x + .5, Y = y + .5; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > Y) !== (yj > Y) && X < (xj - xi) * (Y - yi) / (yj - yi) + xi) ins = !ins; } if (ins) { g.c[y][x] = col; g.p[y][x] = pid; } } }
+  function shade(g) { const out = g.c.map(r => r.slice()); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = g.c[y][x]; if (!c) continue; const id = g.p[y][x], same = (X, Y) => X >= 0 && Y >= 0 && X < N && Y < N && g.p[Y][X] === id; if (!same(x, y + 1)) out[y][x] = drk(c, .22); else if (!same(x, y + 2) || !same(x + 1, y)) out[y][x] = drk(c, .09); if (!same(x, y - 1) || !same(x - 1, y)) out[y][x] = lit(c, .4); } g.c = out; }
+  function outline(g) { const o = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (g.c[y][x]) continue; let nb = null; for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < N && Y < N && g.c[Y][X]) { nb = g.c[Y][X]; break; } } if (nb) o.push([x, y, drk(nb, .55)]); } o.forEach(([x, y, c]) => { g.c[y][x] = c; }); }
+  function px(g, x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < N && y < N && c) g.c[y][x] = c; }
+  function pat(g, x0, y0, rows, pal) { rows.forEach((r, dy) => [...r].forEach((ch, dx) => { if (pal[ch]) px(g, x0 + dx, y0 + dy, pal[ch]); })); }
+  function coat(g, cx, cy, rx, ry, from) { const W = '#f8f8f3', L = '#d5d9e2'; for (let y = Math.round(from); y < N; y++) for (let x = 0; x < N; x++) { const dx = (x + .5 - cx) / rx, dy = (y + .5 - cy) / ry; if (dx * dx + dy * dy <= 1 && g.c[y][x]) { g.c[y][x] = W; g.p[y][x] = 900; } } const t = Math.round(from); for (let k = 0; k < 3; k++) { px(g, cx - 1 - k, t + k, L); px(g, cx + k, t + k, L); } for (let y = t + 3; y < t + 7; y++) px(g, cx, y, L); px(g, cx + 3, t + 4, '#7aa7d8'); px(g, cx + 4, t + 4, '#7aa7d8'); }
+  function crown(g, cx, top) { const Y = '#f4c430', O = '#b8860b'; for (let x = cx - 4; x <= cx + 3; x++) { px(g, x, top, Y); px(g, x, top + 1, Y); } [cx - 4, cx - 1, cx, cx + 3].forEach(x => { px(g, x, top - 1, Y); px(g, x, top - 2, Y); }); px(g, cx - 1, top - 3, Y); px(g, cx, top - 3, Y); px(g, cx - 1, top, '#e5484d'); px(g, cx, top, '#e5484d'); px(g, cx - 3, top + 1, '#4fb3e8'); px(g, cx + 2, top + 1, '#4fb3e8'); for (let x = cx - 5; x <= cx + 4; x++) px(g, x, top + 2, O); }
+  function goggles(g, cx, y) { y = Math.round(y); const S = '#4a4466'; for (let x = cx - 7; x <= cx + 6; x++) px(g, x, y, S); [cx - 5, cx + 1].forEach(x0 => { for (let dx = 0; dx < 4; dx++) for (let dy = -1; dy <= 1; dy++) px(g, x0 + dx, y + dy, dy === -1 && dx === 0 ? '#ffffff' : dy === 1 ? '#6cbcf0' : '#b4e2ff'); for (let dx = 0; dx < 4; dx++) { px(g, x0 + dx, y - 2, S); px(g, x0 + dx, y + 2, S); } px(g, x0 - 1, y - 1, S); px(g, x0 - 1, y + 1, S); px(g, x0 + 4, y - 1, S); px(g, x0 + 4, y + 1, S); }); }
+  const FOOD = { inseto: { rows: ['.k.k.', 'kwkwk', '.bbb.', 'kbbbk', '.bbb.'], pal: { k: '#3a3350', w: '#dfe9ff', b: '#5a4a7a' } }, fruta: { rows: ['..g..', '.rgr.', 'rrrrr', 'rwrrr', '.rrr.'], pal: { g: '#5aa63c', r: '#e5484d', w: '#ffd0d0' } }, semente: { rows: ['.....', '.bbb.', 'bbwbb', 'bbbbb', '.bbb.'], pal: { b: '#a0692f', w: '#e7b97a' } } };
+  const BODIES = {
+    morcego(g, st, br) { const cx = 16, k = st - 5, rx = 7.2 + k * .3, ry = 6.6 + k * .26 + br, cy = 18.5, c = '#ab9cf2', wc = '#8f7fe6', ear = '#a495ee', sc = 1 + k * .13;
+      [-1, 1].forEach(s => { const x0 = cx + s * (rx - 1.2), wid = ++PID; [[2.6, -.6, 2.6], [4.9, -2, 2.3], [6.9, -3.4, 1.9]].forEach(([dx, dy, r]) => ell(g, x0 + s * dx * sc, cy + dy * sc, r * sc * .95, r * sc * .85, wc, wid)); });
+      ell(g, cx - 3.8, cy + ry - .4, 1.6, 1.1, '#9a8ae9'); ell(g, cx + 3.8, cy + ry - .4, 1.6, 1.1, '#9a8ae9'); const ex = 4.4 + k * .12, ey = cy - ry + .2; ell(g, cx - ex, ey, 2.4, 3.8, ear); ell(g, cx + ex, ey, 2.4, 3.8, ear); ell(g, cx, cy, rx, ry, c);
+      ell(g, cx - ex, ey - .4, 1.1, 2.2, '#f7bcd4'); ell(g, cx + ex, ey - .4, 1.1, 2.2, '#f7bcd4'); ell(g, cx, cy + 2.6, rx - 3, ry - 3.3, lit(c, .55)); if (st >= 8) coat(g, cx, cy, rx, ry, cy + 2.8);
+      return { cx, cy, rx, ry, ey: Math.round(cy - 2.4), my: Math.round(cy + 1.3), bd: 6, by: cy + 1.5, tint: '#b7a8ff', fang: true, food: 'inseto', gy: cy - ry + 2.6, crownY: cy - ry - 2.6 }; },
+    golfinho(g, st, br) { const cx = 16, k = st - 5, rx = 7.4 + k * .3, ry = 6.5 + k * .26 + br, cy = 18.5, c = '#86c4ef', dk = '#6eb1e3', sc = 1 + k * .1;
+      poly(g, [[cx - rx + 2, cy + ry - 2.5], [cx - rx - 3.4 * sc, cy + ry - .5], [cx - rx - 4.6 * sc, cy + ry - 3.8 * sc], [cx - rx - 2.4 * sc, cy + ry - 2.6], [cx - rx - 2.8 * sc, cy + ry + 1.6 * sc], [cx - rx + 1.5, cy + ry - 1]], dk);
+      ell(g, cx + 1.6, cy - ry - .4, 1.9 * sc, 3 * sc, dk); ell(g, cx - rx + .6, cy + 1.6, 1.8 * sc, 2.8 * sc, dk); ell(g, cx + rx - .6, cy + 1.6, 1.8 * sc, 2.8 * sc, dk);
+      ell(g, cx, cy, rx, ry, c); ell(g, cx, cy + 2.8, rx - 3, ry - 3.4, '#d4ecfc'); ell(g, cx, cy + 2, 3.6, 1.9, '#a9d7f6'); if (st >= 8) coat(g, cx, cy, rx, ry, cy + 3.4);
+      g.flat.unshift(g => { px(g, cx + 3, Math.round(cy - ry + 1.6), drk(c, .35)); px(g, cx + 4, Math.round(cy - ry + 1.6), drk(c, .35)); });
+      return { cx, cy, rx, ry, ey: Math.round(cy - 3), my: Math.round(cy + 1.6), bd: 6, by: cy + .8, tint: '#bfe6ff', food: 'fruta', gy: cy - ry + 2.6, crownY: cy - ry - 4.2 * sc }; },
+    coruja(g, st, br) { const cx = 16, k = st - 5, rx = 7.2 + k * .3, ry = 7.2 + k * .26 + br, cy = 18.5, c = '#d9a877', wc = '#c08d5c', bc = '#f6e2c2', sc = 1 + k * .1;
+      ell(g, cx - rx + .8, cy + 1.6, 2.2 * sc, 3.6 * sc, wc); ell(g, cx + rx - .8, cy + 1.6, 2.2 * sc, 3.6 * sc, wc); ell(g, cx - 3.8, cy + ry - .3, 1.6, 1, '#f0a437'); ell(g, cx + 3.8, cy + ry - .3, 1.6, 1, '#f0a437');
+      ell(g, cx - rx + 2, cy - ry + 1.2, 2.1, 2.6, c); ell(g, cx + rx - 2, cy - ry + 1.2, 2.1, 2.6, c); ell(g, cx, cy, rx, ry, c); ell(g, cx, cy + 3.4, rx - 3.2, ry - 4, bc);
+      g.flat.unshift(g => { const fc = drk(bc, .2); [[-2, 0], [2, 0], [0, 2], [-2, 3.4], [2, 3.4]].forEach(([dx, dy]) => { const x = Math.round(cx + dx), y = Math.round(cy + 3 + dy); px(g, x - 1, y, fc); px(g, x, y + 1, fc); px(g, x + 1, y, fc); }); });
+      ell(g, cx - 3.4, cy - 2.2, 3.1, 3.1, '#fdf2df'); ell(g, cx + 3.4, cy - 2.2, 3.1, 3.1, '#fdf2df'); if (st >= 8) coat(g, cx, cy, rx, ry, cy + 3.6);
+      return { cx, cy, rx, ry, ey: Math.round(cy - 3.6), my: Math.round(cy + .4), bd: 7, by: cy + 1.2, tint: '#ffe2a8', beak: true, food: 'semente', gy: cy - ry + 2.4, crownY: cy - ry - 2.4 }; },
+    filhote(g, st, br) { const big = st >= 4, cx = 16, cy = big ? 18.5 : 20, rx = big ? 7.4 : 6, ry = (big ? 6.6 : 5.2) + br, c = '#f6cdaa';
+      if (big) { ell(g, cx - 3.8, cy + ry - .4, 1.6, 1.1, '#ebb98f'); ell(g, cx + 3.8, cy + ry - .4, 1.6, 1.1, '#ebb98f'); } ell(g, cx, cy, rx, ry, c);
+      poly(g, [[cx - .5, cy - ry + .6], [cx + .6, cy - ry - 2.4], [cx + 1.6, cy - ry - 2.2], [cx + .8, cy - ry + .8]], '#8fc46a');
+      return { cx, cy, rx, ry, ey: Math.round(cy - (big ? 2.4 : 2)), my: Math.round(cy + 1.2), bd: big ? 6 : 5, by: cy + 1.5, tint: '#ffd3b5', food: 'fruta', small: !big, noAcc: true }; },
+    ovo(g, st) { const e = ell(g, 16, 17.5, 7, 9.2, '#f3ecd4'); [[13, 13, 2], [19, 16, 1.6], [14, 21, 1.4], [19.5, 22, 1.2]].forEach(([x, y, r]) => ell(g, x, y, r, r * .85, '#dccb98', e));
+      return { cx: 16, cy: 17.5, rx: 7, ry: 9.2, egg: true, cracked: st === 2, food: 'fruta', noAcc: true }; },
+  };
+  function eyeOpen(g, x, y, t, small) { if (small) { px(g, x, y, D); px(g, x + 1, y, D); px(g, x, y + 1, D); px(g, x + 1, y + 1, D); px(g, x, y, '#fff'); return; } for (let dx = 0; dx < 3; dx++) for (let dy = 0; dy < 4; dy++) if (!((dx === 0 || dx === 2) && (dy === 0 || dy === 3))) px(g, x + dx, y + dy, D); px(g, x, y + 1, '#fff'); px(g, x + 1, y, '#fff'); px(g, x + 2, y + 2, t); }
+  const eyeLine = (g, x, y) => { px(g, x, y, D); px(g, x + 1, y, D); px(g, x + 2, y, D); };
+  const eyeHappy = (g, x, y) => { px(g, x, y + 2, D); px(g, x + 1, y + 1, D); px(g, x + 2, y + 2, D); };
+  const eyeSleep = (g, x, y) => { px(g, x, y + 1, D); px(g, x + 1, y + 2, D); px(g, x + 2, y + 1, D); };
+  function eyeSad(g, x, y, t, left) { eyeOpen(g, x, y + 1, t); if (left) { px(g, x, y - 1, D); px(g, x + 1, y - 1, D); px(g, x + 2, y - 2, D); } else { px(g, x, y - 2, D); px(g, x + 1, y - 1, D); px(g, x + 2, y - 1, D); } }
+  function blush(g, cx, y, d) { y = Math.round(y); px(g, cx - d - 1, y, '#f59fb7'); px(g, cx - d, y, '#f8bacb'); px(g, cx + d - 1, y, '#f59fb7'); px(g, cx + d, y, '#f8bacb'); }
+  function mouth(g, o, kind) { const cx = o.cx, y = o.my;
+    if (o.beak) { const B = '#f2a02b', Bd = '#d48416'; if (kind === 'open') { px(g, cx - 1, y - 1, B); px(g, cx, y - 1, B); px(g, cx - 1, y, '#7a2f3a'); px(g, cx, y, '#7a2f3a'); px(g, cx - 1, y + 1, Bd); px(g, cx, y + 1, Bd); } else { px(g, cx - 1, y, B); px(g, cx, y, B); px(g, cx - 1, y + 1, Bd); px(g, cx, y + 1, Bd); } return; }
+    if (kind === 'smile') { px(g, cx - 2, y, M); px(g, cx - 1, y + 1, M); px(g, cx, y, M); px(g, cx + 1, y + 1, M); px(g, cx + 2, y, M); if (o.fang) px(g, cx + 1, y + 2, '#fff'); }
+    if (kind === 'open') { for (let x = cx - 2; x <= cx + 2; x++) px(g, x, y, M); px(g, cx - 2, y + 1, M); px(g, cx + 2, y + 1, M); for (let x = cx - 1; x <= cx + 1; x++) { px(g, x, y + 1, '#e8607e'); px(g, x, y + 2, M); } if (o.fang) px(g, cx + 1, y + 1, '#fff'); }
+    if (kind === 'chew' || kind === 'wavy') { px(g, cx - 2, y + 1, M); px(g, cx - 1, y, M); px(g, cx, y + 1, M); px(g, cx + 1, y, M); px(g, cx + 2, y + 1, M); }
+    if (kind === 'o') { px(g, cx, y, M); px(g, cx - 1, y + 1, M); px(g, cx + 1, y + 1, M); px(g, cx, y + 2, M); } }
+  function zz(g, f) { const c = ['#6b7aa8', '#8794bd', '#a6b0d1']; for (let i = 0; i < 3; i++) { const t = (f + i * 3) % 9; pat(g, 22 + i * 2 + Math.round(t * .2), 11 - t - i * 2, i === 0 ? ['zzz', '.z.', 'zzz'].map((r, j) => j === 1 ? '.z.' : r).map((r, j) => j === 1 ? '..z' : r).slice(0, 1).concat(['.z.', 'zzz']) : ['zzzz', '..z.', '.z..', 'zzzz'], { z: c[i] }); } }
+  function sparkles(g, f) { const S = '#f4c430'; [[3, 6], [27, 8], [5, 24], [26, 22]].forEach(([x, y], i) => { if ((f + i) % 2 === 0) { px(g, x, y, S); px(g, x - 1, y, S); px(g, x + 1, y, S); px(g, x, y - 1, S); px(g, x, y + 1, S); } else px(g, x, y, '#fff6c8'); }); }
+  function bubble(g, x, y, food) { const W = '#fbfbf4', O = '#8e9a78'; for (let dy = 0; dy < 9; dy++) for (let dx = 0; dx < 9; dx++) { const r = Math.hypot(dx - 4, dy - 4); if (r <= 4.2) px(g, x + dx, y + dy, r > 3.4 ? O : W); } px(g, x - 1, y + 9, O); px(g, x - 2, y + 10, W); px(g, x - 3, y + 11, O); const F = FOOD[food]; pat(g, x + 2, y + 2, F.rows, F.pal); }
+  function draw(species, st, state, f) {
+    PID = 0; const g = G(); const br = state === 'dormindo' && f % 4 >= 2 ? .35 : 0;
+    const kind = st <= 2 ? 'ovo' : st <= 4 ? 'filhote' : species || 'golfinho';
+    const o = BODIES[kind](g, st, br), E1 = o.cx - 5, E2 = o.cx + 2;
+    g.flat.push(g => {
+      if (o.egg) {
+        if (o.cracked) { [[9, 17], [10, 16], [11, 17], [12, 16], [13, 17], [14, 16], [15, 17], [16, 16], [17, 17], [18, 16], [19, 17], [20, 16], [21, 17], [22, 16]].forEach(([x, y]) => px(g, x, y, '#7d6a3c')); if (state === 'dormindo') { eyeLine(g, 12, 20); eyeLine(g, 18, 20); } else { eyeOpen(g, 13, 19, '', true); eyeOpen(g, 18, 19, '', true); } }
+        if (state === 'dormindo') zz(g, f); if (state === 'feliz' || state === 'comendo') sparkles(g, f); if (state === 'fome') bubble(g, 22, 0, 'fruta');
+        return;
+      }
+      const sm = o.small, blink = state === 'normal' && f % 16 === 15;
+      const open = (x) => eyeOpen(g, sm ? x + 1 : x, sm ? o.ey + 1 : o.ey, o.tint, sm);
+      if (state === 'normal') { if (blink) { eyeLine(g, E1, o.ey + 2); eyeLine(g, E2, o.ey + 2); } else { open(E1); open(E2); } mouth(g, o, 'smile'); }
+      if (state === 'feliz') { eyeHappy(g, E1, o.ey); eyeHappy(g, E2, o.ey); mouth(g, o, 'open'); sparkles(g, f); }
+      if (state === 'fome') { if (sm) { open(E1); open(E2); } else { eyeSad(g, E1, o.ey, o.tint, true); eyeSad(g, E2, o.ey, o.tint, false); } mouth(g, o, 'wavy'); }
+      if (state === 'comendo') { const ph = f % 8; if (ph >= 4) { eyeHappy(g, E1, o.ey); eyeHappy(g, E2, o.ey); } else { open(E1); open(E2); } mouth(g, o, (ph % 2) ? 'chew' : 'open'); }
+      if (state === 'dormindo') { eyeSleep(g, E1, o.ey); eyeSleep(g, E2, o.ey); mouth(g, o, 'o'); }
+      blush(g, o.cx, o.by, o.bd);
+      if (!o.noAcc && st >= 7) goggles(g, o.cx, Math.min(o.gy, o.ey - 4));
+      if (!o.noAcc && st === 10) crown(g, o.cx, Math.round(o.crownY));
+      if (state === 'fome') bubble(g, 22, 0, o.food);
+      if (state === 'comendo') { const ph = f % 8, F = FOOD[o.food]; if (ph < 4) pat(g, Math.round(27 - ph * 2.4), Math.round(o.my - 6 + ph * 1.4), F.rows, F.pal); else [[o.cx + 4, o.my + 3], [o.cx - 5, o.my + 4], [o.cx + 6, o.my + 1]].forEach(([x, y], i) => { if ((ph + i) % 2) px(g, x, y, Object.values(F.pal)[1]); }); }
+      if (state === 'dormindo') zz(g, f);
+    });
+    shade(g); outline(g); g.flat.forEach(fn => fn(g));
+    const dy = state === 'feliz' ? [0, -1, -2, -1][f % 4] : 0;
+    const dx = o.egg && (state === 'comendo' || state === 'feliz') ? [0, 1, 0, -1][f % 4] : 0;
+    return { c: g.c, dx, dy };
+  }
+  function render(cv, species, st, state, f) {
+    const res = draw(species, st, state, f), s = cv.width / N, ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = res.c[y][x]; if (c) { ctx.fillStyle = c; ctx.fillRect((x + res.dx) * s, (y + res.dy) * s, s, s); } }
+  }
+  return { render };
+})();
+
+function petRenderAll() {
+  if (!PET) return;
+  const st = petEtapa(PET.pontos), est = petEstado(), sp = PET.especie || petRumo(PET) || 'golfinho';
+  PA.render($('#petCanvas'), sp, st, est, petFrame);
+  if (!$('#petModal').hidden) PA.render($('#petBig'), sp, st, est, petFrame);
+}
+function petTick() { if (document.hidden) return; petFrame++; petRenderAll(); }
+function petSetMood(m, ms) { petMood = m; petMoodUntil = Date.now() + ms; }
+function petAplicar(p) {          // recebe o estado do bichinho vindo do servidor (ou do modo local)
+  if (!p) return;
+  PET = Object.assign({ apelido: '', pontos: 0, especie: '', ultima: 0, ok: 0, low: 0, miss: 0, pendentes: 0 }, p);
+  $('#petBtn').hidden = false;
+  $('#petPts').textContent = PET.pontos;
+  $('#petBtn').title = `${PET.apelido || 'Seu bichinho'} · ${petNome(PET)} · ${PET.pontos} pontos`;
+  if (!petTimer) petTimer = setInterval(petTick, 220);
+  if (!$('#petModal').hidden) petRenderModal();
+  petRenderAll();
+}
+function petEsconder() { PET = null; $('#petBtn').hidden = true; $('#petModal').hidden = true; clearInterval(petTimer); petTimer = null; }
+/* modo local (sem servidor): mesmas regras, guardadas neste navegador */
+const PET_LOCAL_KEY = 'labmap-pet';
+function petLocal() { try { return JSON.parse(localStorage.getItem(PET_LOCAL_KEY)) || null; } catch (e) { return null; } }
+function petAlimentarLocal(tipo, itemId) {
+  const p = Object.assign({ apelido: '', pontos: 0, especie: '', ultima: 0, ok: 0, low: 0, miss: 0, itens: {}, dia: '', nDia: 0 }, petLocal() || {});
+  const agora = Date.now(), dia = todayISO();
+  Object.keys(p.itens).forEach(k => { if (p.itens[k] < agora - 30 * 864e5) delete p.itens[k]; });
+  let r;
+  if (p.itens[itemId]) r = { comeu: false, motivo: 'item' };
+  else { if (p.dia !== dia) { p.dia = dia; p.nDia = 0; }
+    if (p.nDia >= 10) r = { comeu: false, motivo: 'limite' };
+    else { const antes = petEtapa(p.pontos), ganhou = tipo === 'ok' ? 1 : 3; p.pontos += ganhou; p.ultima = agora; p.itens[itemId] = agora; p.nDia++;
+      if (tipo === 'ok') p.ok++; else if (tipo === 'acabando') p.low++; else p.miss++;
+      let novaEspecie = false; if (!p.especie && petEtapa(p.pontos) >= 5) { p.especie = petRumo(p); novaEspecie = true; }
+      r = { comeu: true, ganhou, subiu: petEtapa(p.pontos) > antes, novaEspecie }; } }
+  try { localStorage.setItem(PET_LOCAL_KEY, JSON.stringify(p)); } catch (e) {}
+  r.pet = p; return r;
+}
+/* reação ao "Ainda está aqui?" */
+function petReagir(res) {
+  if (!res) return;
+  if (res.pet) petAplicar(res.pet);
+  const btn = $('#petBtn');
+  if (res.comeu) {
+    petSetMood('comendo', 2600); setTimeout(() => { petSetMood('feliz', 2200); }, 2600);
+    btn.classList.remove('petpop'); void btn.offsetWidth; btn.classList.add('petpop');
+    if (res.novaEspecie) toast(`🎉 Seu bichinho virou ${PET_NOMES[PET.especie][0].toLowerCase()}!`);
+    else if (res.subiu) toast(`🎉 Seu bichinho evoluiu: ${petNome(PET)}!`);
+    else toast(`Seu bichinho comeu! +${res.ganhou} ⭐`);
+  } else if (res.pendente) toast('Obrigado! Quando um administrador confirmar o aviso, seu bichinho ganha um petisco.');
+  else if (res.motivo === 'item') toast('Aviso registrado. Seu bichinho já comeu com este material nos últimos 30 dias: confira outro para alimentá-lo.');
+  else if (res.motivo === 'limite') toast('Aviso registrado. Seu bichinho já comeu bastante hoje: volte amanhã!');
+}
+function petMissoes() {    // itens que ninguém confere há mais tempo
+  return DB.items.filter(i => i.status !== 'nao_encontrado').map(i => ({ i, t: (i.lastSeen && i.lastSeen.at) || 0 }))
+    .sort((a, b) => a.t - b.t).slice(0, 3).map(x => x.i);
+}
+function petRenderModal() {
+  const p = PET, st = petEtapa(p.pontos), est = petEstado(), prox = PET_LIM[st];
+  const ini = PET_LIM[st - 1], pct = prox == null ? 100 : Math.round((p.pontos - ini) / (prox - ini) * 100);
+  const rumo = petRumo(p), nomeRumo = { morcego: 'morcego', golfinho: 'golfinho', coruja: 'coruja' }[rumo];
+  const txt = { normal: 'Satisfeito e de barriga cheia.', feliz: 'Muito feliz!', comendo: 'Comendo…', fome: 'Com fome! Confira se um material está no lugar para alimentá-lo.', dormindo: 'Dormindo há alguns dias. Uma refeição acorda ele.' }[est];
+  $('#petInfo').innerHTML = `
+    <div class="pname"><input id="petApelido" maxlength="20" placeholder="Dê um nome ao seu bichinho" value="${esc(p.apelido || '')}"></div>
+    <div class="pstage">Etapa ${st} de 10 · <b>${esc(petNome(p))}</b></div>
+    <div class="pbar"><div style="width:${pct}%"></div></div>
+    <div class="muted" style="font-size:12.5px">${prox == null ? 'Etapa máxima! 👑' : `${p.pontos} de ${prox} pontos para a próxima etapa`}</div>
+    <p class="pmood">${txt}</p>
+    ${st < 5 && nomeRumo ? `<p class="muted" style="font-size:12.5px;margin:4px 0 0">Do jeito que você colabora, ele vai virar <b>${nomeRumo}</b> na etapa 5.</p>` : ''}
+    <div class="pcounts"><span title="Confirmações">🍎 ${p.ok} está aqui</span><span title="Avisos de que está acabando">🌰 ${p.low} acabando</span><span title="Não encontrados confirmados">🦟 ${p.miss} não encontrei</span></div>
+    ${p.pendentes ? `<p class="muted" style="font-size:12.5px;margin:6px 0 0">${plural(p.pendentes, 'aviso', 'avisos')} de “não encontrei” esperando um administrador confirmar.</p>` : ''}`;
+  const ms = petMissoes();
+  $('#petMissions').innerHTML = ms.length ? `<h3>${est === 'fome' || est === 'dormindo' ? 'Ele está com vontade de…' : 'Itens esquecidos para conferir'}</h3>` + ms.map(i =>
+    `<div class="row" data-petitem="${i.id}"><span class="dot" style="background:${cat(i.cat).color}"></span><div class="name"><div>${esc(i.name)}</div><div>${esc(locLabel(i.loc))}${i.lastSeen ? ` · conferido em ${fmtDate(new Date(i.lastSeen.at).toISOString().slice(0, 10))}` : ' · nunca conferido'}</div></div><span class="code">${esc(i.loc)}</span></div>`).join('') : '';
+  $('#petApelido').onchange = async e => {
+    const nome = e.target.value.trim().slice(0, 20);
+    if (MODO_LOCAL) { const l = petLocal() || {}; l.apelido = nome; localStorage.setItem(PET_LOCAL_KEY, JSON.stringify(l)); PET.apelido = nome; return; }
+    try { const r = await api('petNome', { nome }); if (r.ok) { petAplicar(r.pet); toast('Nome salvo.'); } } catch (err) {}
+  };
+}
+$('#petBtn').onclick = () => { if (!PET) return; petRenderModal(); $('#petModal').hidden = false; petRenderAll(); };
+$('#petClose').onclick = () => { $('#petModal').hidden = true; };
+$('#petModal').addEventListener('click', e => {
+  if (e.target.id === 'petModal') { $('#petModal').hidden = true; return; }
+  const r = e.target.closest('[data-petitem]'); if (r) { $('#petModal').hidden = true; showItem(r.dataset.petitem); }
+});
+if (MODO_LOCAL) petAplicar(petLocal() || {});
+
 </script>
 </body>
 </html>
